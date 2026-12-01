@@ -1,0 +1,12 @@
+<%@ page pageEncoding="UTF-8" %>
+<g class="zones">
+    <c:forEach items="${zones}" var="z">
+        <g class="zone-g ${z.enabled ? '' : 'off'}" data-code="${z.code}">
+            <circle class="zone" cx="${z.x}" cy="${z.y}" r="${z.radius}"/>
+            <g class="zone-tag" transform="translate(${z.x} ${z.y - z.radius - 16})">
+                <rect x="-30" y="-15" width="60" height="26"/>
+                <text text-anchor="middle" y="5">${z.code}</text>
+            </g>
+        </g>
+    </c:forEach>
+</g>

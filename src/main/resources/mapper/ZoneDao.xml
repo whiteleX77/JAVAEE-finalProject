@@ -6,4 +6,46 @@
     <select id="enabled" resultType="NoFlyZone">
         SELECT * FROM no_fly_zone WHERE enabled = 1 ORDER BY code
     </select>
+
+    <select id="find" resultType="NoFlyZone">
+        SELECT * FROM no_fly_zone
+        <where>
+            <if test="kw != null and kw != ''">
+                AND (code LIKE CONCAT('%', #{kw}, '%') OR name LIKE CONCAT('%', #{kw}, '%'))
+            </if>
+            <if test="enabled != null">
+                AND enabled = #{enabled}
+            </if>
+        </where>
+        ORDER BY code
+    </select>
+
+    <select id="get" resultType="NoFlyZone">
+        SELECT * FROM no_fly_zone WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO no_fly_zone (code, name, center_lng, center_lat, radius, reason, enabled)
+        VALUES (#{code}, #{name}, #{centerLng}, #{centerLat}, #{radius}, #{reason}, #{enabled})
+    </insert>
+
+    <update id="update">
+        UPDATE no_fly_zone
+        SET code = #{code}, name = #{name}, center_lng = #{centerLng}, center_lat = #{centerLat},
+            radius = #{radius}, reason = #{reason}, enabled = #{enabled}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM no_fly_zone WHERE id = #{id}
+    </delete>
+
+    <update id="setEnabled">
+        UPDATE no_fly_zone SET enabled = #{enabled} WHERE id = #{id}
+    </update>
+
+    <select id="countByCode" resultType="int">
+        SELECT COUNT(*) FROM no_fly_zone WHERE code = #{code}
+        <if test="id != null">AND id != #{id}</if>
+    </select>
 </mapper>

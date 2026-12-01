@@ -82,6 +82,7 @@
         <div class="picker">
             <svg id="picker" viewBox="0 0 1720 1200" role="img" aria-label="在校园图上选择起降点">
                 <%@ include file="../common/mapdefs.jspf" %>
+                <%@ include file="../common/zones.jspf" %>
                 <g id="home" class="home-mark" visibility="hidden">
                     <path d="M-48,0 H48 M0,-48 V48"/>
                     <rect x="-20" y="-20" width="40" height="40"/>

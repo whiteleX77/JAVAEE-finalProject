@@ -3,13 +3,14 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="common/head.jspf" %>
-    <title>登录 | 无人机巡检调度台</title>
+    <title>登录 | 校园无人机巡检调度与实时监控平台</title>
 </head>
 <body>
 <main class="login">
     <section class="chart" aria-label="肇庆校区作业区图">
         <svg viewBox="0 0 1720 1200">
             <%@ include file="common/mapdefs.jspf" %>
+            <%@ include file="common/zones.jspf" %>
         </svg>
         <div class="legend">
             <span>肇庆校区作业区图</span>
@@ -18,7 +19,7 @@
     </section>
     <section class="signin">
         <div class="site">广州应用科技学院 肇庆校区</div>
-        <h1>无人机巡检<br>调度台</h1>
+        <h1>校园无人机巡检<br>调度与实时监控平台</h1>
         <form method="post" action="${ctx}/login">
             <c:if test="${not empty error}">
                 <div class="flash err"><c:out value="${error}"/></div>

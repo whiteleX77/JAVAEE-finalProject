@@ -462,6 +462,242 @@ input:focus, select:focus, textarea:focus {
     font-size: .93rem;
 }
 
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(380px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.mapbox svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1720 / 1200;
+    background: #e3e7de;
+    border: 1px solid var(--ink);
+}
+
+.mapbox .hint {
+    margin-top: 8px;
+}
+
+.filters.compact {
+    padding: 10px 12px;
+    gap: 10px;
+}
+
+.filters.compact input[type=text] {
+    width: 150px;
+}
+
+.zstrip {
+    grid-template-columns: 6px 64px minmax(0, 1fr) 66px 128px;
+    min-height: 58px;
+    column-gap: 14px;
+    padding-right: 14px;
+}
+
+.zstrip .band {
+    background: var(--hazard);
+}
+
+.zstrip.off .band {
+    background: var(--ink-3);
+}
+
+.strip .sub {
+    display: block;
+    color: var(--ink-2);
+    font-size: .93rem;
+    line-height: 1.4;
+}
+
+.rstrip {
+    grid-template-columns: 6px minmax(0, 1fr) 70px 82px 128px;
+    min-height: 62px;
+    column-gap: 14px;
+    padding-right: 14px;
+}
+
+.rstrip .band {
+    background: var(--route);
+}
+
+.strip.hl {
+    border-color: var(--ink);
+    background: #fff;
+}
+
+.zone-g.off .zone {
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-dasharray: 10 8;
+}
+
+.zone-g.off .zone-tag rect {
+    stroke: var(--ink-3);
+}
+
+.zone-g.off .zone-tag text {
+    fill: var(--ink-3);
+}
+
+.zone-g.hl .zone {
+    stroke-width: 6;
+}
+
+.route-casing {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 10;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.route-line {
+    fill: none;
+    stroke: var(--route);
+    stroke-width: 5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.route-g {
+    opacity: .82;
+}
+
+.route-g.hl {
+    opacity: 1;
+}
+
+.route-g.hl .route-line {
+    stroke-width: 8;
+}
+
+.route-label {
+    font: 700 17px var(--font);
+    fill: var(--route);
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 5px;
+    stroke-linejoin: round;
+}
+
+.seg {
+    stroke: var(--route);
+    stroke-width: 5;
+    stroke-linecap: round;
+}
+
+.seg.bad {
+    stroke: var(--hazard);
+    stroke-dasharray: 14 9;
+}
+
+.wp {
+    cursor: grab;
+}
+
+.wp circle {
+    fill: var(--sheet);
+    stroke: var(--route);
+    stroke-width: 3.5;
+}
+
+.wp text {
+    fill: var(--route);
+    font: 700 15px var(--font);
+    pointer-events: none;
+}
+
+.wp.first circle {
+    fill: var(--route);
+}
+
+.wp.first text {
+    fill: #fff;
+}
+
+.readouts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 18px 0 4px;
+    border: 1px solid var(--rule);
+    background: #fff;
+}
+
+.readouts div {
+    padding: 10px 14px;
+    border-left: 1px solid var(--rule);
+}
+
+.readouts div:first-child {
+    border-left: 0;
+}
+
+.readouts span {
+    display: block;
+    color: var(--ink-2);
+    font-size: .93rem;
+}
+
+.readouts b {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.readouts small {
+    margin-left: 4px;
+    color: var(--ink-2);
+    font-size: .93rem;
+}
+
+.warn-list {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--hazard);
+}
+
+.tools {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.kv {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 8px 12px;
+    margin: 0;
+}
+
+.kv dt {
+    color: var(--ink-2);
+}
+
+.kv dd {
+    margin: 0;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.table th, .table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+}
+
+.table th {
+    color: var(--ink-2);
+    font-weight: 400;
+}
+
 .zone {
     fill: url(#hatch);
     stroke: var(--hazard);
@@ -529,7 +765,7 @@ input:focus, select:focus, textarea:focus {
 
 .signin h1 {
     margin: 8px 0 40px;
-    font-size: 2.7rem;
+    font-size: 2.3rem;
     line-height: 1.18;
     letter-spacing: .06em;
 }
@@ -599,7 +835,7 @@ input:focus, select:focus, textarea:focus {
         display: none;
     }
 
-    .formrow, .login {
+    .formrow, .login, .split {
         grid-template-columns: 1fr;
     }
 

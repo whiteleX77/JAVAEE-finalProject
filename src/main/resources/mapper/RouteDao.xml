@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.RouteDao">
+    <resultMap id="routeMap" type="Route" autoMapping="true">
+        <id property="id" column="id"/>
+        <collection property="waypoints" ofType="Waypoint" columnPrefix="w_" autoMapping="true">
+            <id property="id" column="id"/>
+        </collection>
+    </resultMap>
+
+    <sql id="withPoints">
+        SELECT r.*, u.real_name user_name,
+               w.id w_id, w.route_id w_route_id, w.seq w_seq, w.lng w_lng, w.lat w_lat
+        FROM route r
+                 JOIN sys_user u ON r.user_id = u.id
+                 LEFT JOIN waypoint w ON w.route_id = r.id
+    </sql>
+
+    <select id="find" resultType="Route">
+        SELECT r.*, u.real_name user_name,
+               (SELECT COUNT(*) FROM waypoint w WHERE w.route_id = r.id) point_count
+        FROM route r JOIN sys_user u ON r.user_id = u.id
+        <where>
+            <if test="kw != null and kw != ''">
+                AND r.name LIKE CONCAT('%', #{kw}, '%')
+            </if>
+            <if test="purpose != null and purpose != ''">
+                AND r.purpose = #{purpose}
+            </if>
+        </where>
+        ORDER BY r.id
+    </select>
+
+    <select id="all" resultMap="routeMap">
+        <include refid="withPoints"/>
+        ORDER BY r.id, w.seq
+    </select>
+
+    <select id="get" resultMap="routeMap">
+        <include refid="withPoints"/>
+        WHERE r.id = #{id}
+        ORDER BY w.seq
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO route (name, purpose, altitude, speed, length, user_id)
+        VALUES (#{name}, #{purpose}, #{altitude}, #{speed}, #{length}, #{userId})
+    </insert>
+
+    <update id="update">
+        UPDATE route
+        SET name = #{name}, purpose = #{purpose}, altitude = #{altitude}, speed = #{speed}, length = #{length}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM route WHERE id = #{id}
+    </delete>
+
+    <select id="countByName" resultType="int">
+        SELECT COUNT(*) FROM route WHERE name = #{name}
+        <if test="id != null">AND id != #{id}</if>
+    </select>
+
+    <delete id="deleteWaypoints">
+        DELETE FROM waypoint WHERE route_id = #{routeId}
+    </delete>
+
+    <insert id="insertWaypoints">
+        INSERT INTO waypoint (route_id, seq, lng, lat) VALUES
+        <foreach collection="list" item="w" separator=",">
+            (#{routeId}, #{w.seq}, #{w.lng}, #{w.lat})
+        </foreach>
+    </insert>
+</mapper>
