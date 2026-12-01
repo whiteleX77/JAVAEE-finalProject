@@ -1,0 +1,17 @@
+<%@ page pageEncoding="UTF-8" %>
+<g class="grat">
+<path class="band" fill-rule="evenodd" d="M-10,-10 H1730 V1210 H-10 Z M0,0 H1720 V1200 H0 Z"/>
+<path class="zebra" d="M0.0,-10 H179.4 V0 H0.0 Z M0.0,1200 H179.4 V1210 H0.0 Z M463.5,-10 H747.5 V0 H463.5 Z M463.5,1200 H747.5 V1210 H463.5 Z M1031.6,-10 H1315.6 V0 H1031.6 Z M1031.6,1200 H1315.6 V1210 H1031.6 Z M1599.7,-10 H1720.0 V0 H1599.7 Z M1599.7,1200 H1720.0 V1210 H1599.7 Z M-10,0.0 H0 V34.6 H-10 Z M1720,0.0 H1730 V34.6 H1720 Z M-10,341.8 H0 V648.9 H-10 Z M1720,341.8 H1730 V648.9 H1720 Z M-10,956.1 H0 V1200.0 H-10 Z M1720,956.1 H1730 V1200.0 H1720 Z"/>
+<rect class="line" x="-10" y="-10" width="1740" height="1220"/>
+<rect class="line" width="1720" height="1200"/>
+<text x="179.4" y="-19">50″</text>
+<text x="463.5" y="-19">112°40′E</text>
+<text x="747.5" y="-19">10″</text>
+<text x="1031.6" y="-19">20″</text>
+<text x="1315.6" y="-19">112°40′30″E</text>
+<text x="1599.7" y="-19">40″</text>
+<text transform="translate(-19 34.6) rotate(-90)">40″</text>
+<text transform="translate(-19 341.8) rotate(-90)">23°16′30″N</text>
+<text transform="translate(-19 648.9) rotate(-90)">20″</text>
+<text transform="translate(-19 956.1) rotate(-90)">10″</text>
+</g>

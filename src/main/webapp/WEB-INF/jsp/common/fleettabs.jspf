@@ -1,5 +1,7 @@
 <%@ page pageEncoding="UTF-8" %>
 <nav class="tabs">
+    <span class="mark" aria-hidden="true"></span>
     <a href="${ctx}/drones" class="${tab == 'drones' ? 'on' : ''}">无人机</a>
     <a href="${ctx}/maintenance" class="${tab == 'maintenance' ? 'on' : ''}">维保记录</a>
 </nav>
+<script>slide(document.querySelector('.tabs'), 'tabs');</script>

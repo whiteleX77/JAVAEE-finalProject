@@ -8,6 +8,8 @@
         无人机巡检调度台
     </a>
     <nav class="nav">
+        <span class="wash" aria-hidden="true"></span>
+        <span class="mark" aria-hidden="true"></span>
         <a href="${ctx}/monitor" class="${nav == 'monitor' ? 'on' : ''}">监控</a>
         <a href="${ctx}/missions" class="${nav == 'missions' ? 'on' : ''}">任务</a>
         <a href="${ctx}/findings" class="${nav == 'findings' ? 'on' : ''}">巡检发现</a>
@@ -23,6 +25,7 @@
             <a href="${ctx}/logs" class="${nav == 'logs' ? 'on' : ''}">日志</a>
         </c:if>
     </nav>
+    <script>slide(document.querySelector('.nav'), 'nav');</script>
     <div class="who">
         <a class="me ${nav == 'password' ? 'on' : ''}" href="${ctx}/password" title="修改密码"><strong><c:out
                 value="${sessionScope.user.realName}"/></strong></a>
