@@ -14,6 +14,16 @@ Spring 6.2、Spring MVC、MyBatis 3.5，用 XML 配置；页面用 JSP 和 JSTL�
 
 演示账号：`admin` / `admin123` 是管理员，`op01` / `123456` 是操作员。
 
+## 测试
+
+`src/test/java` 下是 JUnit 5 测试，在 IDEA 里右键 `java` 目录选“运行所有测试”，或在项目目录执行 `mvn test`。
+
+- `TurbulenceTest`、`RiskEvaluatorTest` 是纯单元测试，检查湍流公式和风扰评估的判定规则。
+- `MissionServiceTest`、`FindingServiceTest`、`MaintenanceServiceTest` 加载 Spring 容器，连本机的 `uav_patrol` 库，要先导入演示数据。检查派发事务和维保事务失败时整体回滚、巡检发现的状态流转、删除任务后编号不重复。
+- `WebLayerTest` 用 MockMvc 检查登录拦截器、管理员权限、停用账号即时失效和设备密钥。
+
+大多数测试在事务里运行，结束后回滚。验证回滚效果的两个测试不能放在事务里，它们自己清理数据，跑完后库里的数据和导入时一样。
+
 ## 设备上报接口
 
 机队里接入方式为“机载设备上报”的无人机，任务派发后模拟器不驱动它，平台等机载设备通过 HTTP 上报位置。演示数据里的 UAV-06 就是这种无人机。请求头都要带 `X-Device-Key`，密钥在 `src/main/resources/app.properties` 的 `device.key`，部署时要改掉默认值。
