@@ -171,6 +171,30 @@ CREATE TABLE alert (
         AND level IN ('WARN', 'DANGER') AND status IN ('OPEN', 'CLOSED'))
 ) COMMENT '告警';
 
+CREATE TABLE finding (
+    id          INT PRIMARY KEY AUTO_INCREMENT,
+    mission_id  INT           NOT NULL,
+    category    VARCHAR(16)   NOT NULL,
+    urgent      TINYINT       NOT NULL DEFAULT 0,
+    description VARCHAR(255)  NOT NULL,
+    lng         DECIMAL(10,7) NOT NULL,
+    lat         DECIMAL(10,7) NOT NULL,
+    photo       VARCHAR(255),
+    dept        VARCHAR(16)   NOT NULL,
+    status      VARCHAR(16)   NOT NULL DEFAULT 'NEW',
+    reporter_id INT           NOT NULL,
+    note        VARCHAR(255),
+    created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    handled_at  DATETIME,
+    checked_at  DATETIME,
+    KEY idx_finding_status (status),
+    CONSTRAINT fk_finding_mission FOREIGN KEY (mission_id) REFERENCES mission (id),
+    CONSTRAINT fk_finding_reporter FOREIGN KEY (reporter_id) REFERENCES sys_user (id),
+    CONSTRAINT ck_finding CHECK (category IN ('积水', '漂浮物', '屋顶破损', '围墙破损', '人员聚集', '其他')
+        AND dept IN ('后勤处', '保卫处', '宿管中心', '其他')
+        AND status IN ('NEW', 'DOING', 'DONE', 'CHECKED'))
+) COMMENT '巡检发现';
+
 CREATE TABLE op_log (
     id         BIGINT PRIMARY KEY AUTO_INCREMENT,
     user_id    INT,

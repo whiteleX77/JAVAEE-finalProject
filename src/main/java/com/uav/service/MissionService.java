@@ -18,6 +18,8 @@ public interface MissionService {
 
     List<Telemetry> track(int id);
 
+    List<Mission> flown();
+
     Risk assess(int routeId, int droneId, Weather w);
 
     void create(Mission m, int userId);

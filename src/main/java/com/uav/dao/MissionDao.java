@@ -12,6 +12,8 @@ public interface MissionDao {
 
     List<Mission> flying();
 
+    List<Mission> flown();
+
     int insert(Mission m);
 
     int start(@Param("id") int id, @Param("weatherId") int weatherId);

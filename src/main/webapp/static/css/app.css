@@ -887,6 +887,122 @@ input:focus, select:focus, textarea:focus {
     margin: 0;
 }
 
+.fstrip {
+    grid-template-columns: 6px minmax(0, 1fr) 96px 56px;
+    min-height: 62px;
+    column-gap: 14px;
+    padding-right: 14px;
+}
+
+.fstrip .sub {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.fs-NEW .band {
+    background: var(--hazard);
+}
+
+.fs-DOING .band {
+    background: var(--caution);
+}
+
+.fs-CHECKED .band {
+    background: #4d7a5c;
+}
+
+.fs-NEW .state, .chip.fs-NEW {
+    color: var(--hazard);
+}
+
+.fs-DOING .state, .chip.fs-DOING {
+    color: var(--caution);
+}
+
+.fs-CHECKED .state, .chip.fs-CHECKED {
+    color: #4d7a5c;
+}
+
+.tag-urgent {
+    margin-left: 8px;
+    padding: 0 6px;
+    border: 1px solid var(--hazard);
+    color: var(--hazard);
+    font-size: .86rem;
+}
+
+.head .tag-urgent {
+    margin-left: 0;
+}
+
+.pin path {
+    fill: var(--sky);
+    stroke: #fff;
+    stroke-width: 3;
+}
+
+.pin.fs-NEW path {
+    fill: var(--hazard);
+}
+
+.pin.fs-DOING path {
+    fill: var(--caution);
+}
+
+.pin.fs-CHECKED path {
+    fill: #4d7a5c;
+}
+
+.pin text {
+    fill: #fff;
+    font: 700 26px var(--font);
+    pointer-events: none;
+}
+
+.pin.hl path {
+    stroke: var(--ink);
+    stroke-width: 4;
+}
+
+.evidence {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    margin-bottom: 16px;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid var(--rule);
+}
+
+.desc {
+    margin: 0 0 16px;
+    font-size: 1.07rem;
+}
+
+.flow {
+    margin-top: 16px;
+}
+
+.flow form {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+}
+
+.flow form + form {
+    margin-top: 12px;
+}
+
+.flow input[type=text] {
+    flex: 1;
+    min-width: 0;
+}
+
+.flow p {
+    margin: 0;
+}
+
 .close-form input {
     flex: 1;
     min-width: 0;

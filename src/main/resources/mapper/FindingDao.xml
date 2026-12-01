@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.FindingDao">
+    <sql id="cols">
+        SELECT f.*, m.code mission_code, r.name route_name, d.code drone_code, u.real_name reporter_name
+        FROM finding f
+                 JOIN mission m ON f.mission_id = m.id
+                 JOIN route r ON m.route_id = r.id
+                 JOIN drone d ON m.drone_id = d.id
+                 JOIN sys_user u ON f.reporter_id = u.id
+    </sql>
+
+    <select id="find" resultType="Finding">
+        <include refid="cols"/>
+        <where>
+            <if test="category != null and category != ''">AND f.category = #{category}</if>
+            <if test="status != null and status != ''">AND f.status = #{status}</if>
+            <if test="dept != null and dept != ''">AND f.dept = #{dept}</if>
+            <if test="missionId != null">AND f.mission_id = #{missionId}</if>
+        </where>
+        ORDER BY f.urgent DESC, f.id DESC
+    </select>
+
+    <select id="get" resultType="Finding">
+        <include refid="cols"/>
+        WHERE f.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO finding (mission_id, category, urgent, description, lng, lat, photo, dept, reporter_id)
+        VALUES (#{missionId}, #{category}, #{urgent}, #{description}, #{lng}, #{lat}, #{photo}, #{dept},
+                #{reporterId})
+    </insert>
+
+    <update id="update">
+        UPDATE finding
+        SET mission_id = #{missionId}, category = #{category}, urgent = #{urgent}, description = #{description},
+            lng = #{lng}, lat = #{lat}, photo = #{photo}, dept = #{dept}
+        WHERE id = #{id} AND status = 'NEW'
+    </update>
+
+    <delete id="delete">
+        DELETE FROM finding WHERE id = #{id} AND status = 'NEW'
+    </delete>
+
+    <update id="move">
+        UPDATE finding
+        <set>
+            status = #{to},
+            <if test="note != null and note != ''">note = #{note},</if>
+            <if test="to == 'DOING'">handled_at = NULL,</if>
+            <if test="to == 'DONE'">handled_at = NOW(),</if>
+            <if test="to == 'CHECKED'">checked_at = NOW(),</if>
+        </set>
+        WHERE id = #{id} AND status = #{from}
+    </update>
+</mapper>

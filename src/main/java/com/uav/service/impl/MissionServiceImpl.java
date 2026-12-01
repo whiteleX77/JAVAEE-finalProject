@@ -74,6 +74,11 @@ public class MissionServiceImpl implements MissionService {
     }
 
     @Override
+    public List<Mission> flown() {
+        return dao.flown();
+    }
+
+    @Override
     public Risk assess(int routeId, int droneId, Weather w) {
         Route r = routeDao.get(routeId);
         Drone d = droneDao.get(droneId);

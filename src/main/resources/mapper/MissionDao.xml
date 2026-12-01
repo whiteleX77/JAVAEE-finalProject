@@ -38,6 +38,12 @@
         WHERE m.status = 'FLYING'
     </select>
 
+    <select id="flown" resultType="Mission">
+        <include refid="cols"/>
+        WHERE m.status != 'PENDING'
+        ORDER BY m.id DESC LIMIT 50
+    </select>
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO mission (code, route_id, drone_id, user_id, status, plan_time, remark)
         VALUES (#{code}, #{routeId}, #{droneId}, #{userId}, 'PENDING', #{planTime}, #{remark})

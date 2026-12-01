@@ -10,6 +10,7 @@
     <nav class="nav">
         <a href="${ctx}/monitor" class="${nav == 'monitor' ? 'on' : ''}">监控</a>
         <a href="${ctx}/missions" class="${nav == 'missions' ? 'on' : ''}">任务</a>
+        <a href="${ctx}/findings" class="${nav == 'findings' ? 'on' : ''}">巡检发现</a>
         <a href="${ctx}/routes" class="${nav == 'routes' ? 'on' : ''}">航线</a>
         <a href="${ctx}/zones" class="${nav == 'zones' ? 'on' : ''}">禁飞区</a>
         <a href="${ctx}/drones" class="${nav == 'drones' ? 'on' : ''}">机队</a>

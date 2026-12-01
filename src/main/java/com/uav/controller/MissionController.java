@@ -9,6 +9,7 @@ import com.uav.entity.User;
 import com.uav.entity.Weather;
 import com.uav.service.AlertService;
 import com.uav.service.DroneService;
+import com.uav.service.FindingService;
 import com.uav.service.MissionService;
 import com.uav.service.RouteService;
 import com.uav.service.WeatherService;
@@ -45,6 +46,8 @@ public class MissionController {
     private AlertService alerts;
     @Autowired
     private ZoneService zones;
+    @Autowired
+    private FindingService findings;
 
     @GetMapping
     public String list(@RequestParam(value = "kw", required = false) String kw,
@@ -91,6 +94,7 @@ public class MissionController {
         model.addAttribute("drone", d);
         model.addAttribute("zones", zones.enabled());
         model.addAttribute("alerts", alerts.byMission(id));
+        model.addAttribute("findings", findings.byMission(id));
         model.addAttribute("planned", FlightPath.of(r, d).stream()
                 .map(p -> Math.round(p[0]) + "," + Math.round(p[1])).collect(Collectors.joining(" ")));
         model.addAttribute("track", track.stream().map(t -> t.getX() + "," + t.getY())

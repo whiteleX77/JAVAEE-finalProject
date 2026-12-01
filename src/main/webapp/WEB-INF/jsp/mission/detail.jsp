@@ -13,6 +13,9 @@
         <h1 class="num">${mission.code}</h1>
         <span class="chip st-${mission.status}">${mission.statusName}</span>
         <div class="actions">
+            <c:if test="${mission.status != 'PENDING'}">
+                <a class="btn ghost" href="${ctx}/findings/new?missionId=${mission.id}">上报发现</a>
+            </c:if>
             <c:if test="${mission.status == 'PENDING'}">
                 <form method="post" action="${ctx}/missions/${mission.id}/delete"
                       onsubmit="return confirm('删除 ${mission.code}？')">
@@ -54,8 +57,12 @@
                         <circle class="alert-dot lv-${a.level}" cx="${a.x}" cy="${a.y}" r="11"/>
                     </c:if>
                 </c:forEach>
+                <c:forEach items="${findings}" var="pin">
+                    <a href="${ctx}/findings/${pin.id}"><%@ include file="../finding/pin.jspf" %></a>
+                </c:forEach>
             </svg>
-            <p class="hint">品红线是计划航线，虚线是起降点往返航段，墨色细线是遥测记录的实际轨迹（${points} 个点），红点是告警位置。</p>
+            <p class="hint">品红线是计划航线，虚线是起降点往返航段，墨色细线是遥测记录的实际轨迹（${points} 个点），红点是告警位置<c:if
+                    test="${not empty findings}">，图钉是这次任务上报的问题</c:if>。</p>
         </div>
         <div>
             <div class="plate">
@@ -97,6 +104,23 @@
                             <span class="num"><fmt:formatDate value="${a.createdAt}" pattern="HH:mm:ss"/></span>
                             <span><c:out value="${a.message}"/></span>
                             <span class="muted">${a.status == 'CLOSED' ? '已处理' : '未处理'}</span>
+                        </div>
+                    </c:forEach>
+                </div>
+            </c:if>
+            <c:if test="${not empty findings}">
+                <h2 class="sec">这次任务的巡检发现</h2>
+                <div class="strips">
+                    <c:forEach items="${findings}" var="x">
+                        <div class="strip fstrip fs-${x.status}">
+                            <span class="band"></span>
+                            <span>
+                                <a href="${ctx}/findings/${x.id}"><strong>${x.category}</strong></a>
+                                <c:if test="${x.urgent}"><span class="tag-urgent">紧急</span></c:if>
+                                <span class="sub"><c:out value="${x.description}"/></span>
+                            </span>
+                            <span>${x.dept}</span>
+                            <span class="state">${x.statusName}</span>
                         </div>
                     </c:forEach>
                 </div>
