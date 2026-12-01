@@ -14,6 +14,10 @@ public class Weather {
     private String userName;
 
     public String getTurbulenceName() {
+        return turbulenceName(turbulence);
+    }
+
+    public static String turbulenceName(String turbulence) {
         if (turbulence == null) {
             return "";
         }

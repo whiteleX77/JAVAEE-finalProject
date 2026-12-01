@@ -23,5 +23,5 @@ public interface MissionDao {
 
     int delete(int id);
 
-    int countByPrefix(String prefix);
+    int lastSeq(String prefix);
 }

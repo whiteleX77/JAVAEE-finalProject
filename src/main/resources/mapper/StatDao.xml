@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.StatDao">
+    <sql id="flown">m.status IN ('DONE', 'ABORTED') AND m.start_time &gt;= #{since}</sql>
+
+    <select id="kpi" resultType="map">
+        SELECT (SELECT COUNT(*) FROM mission m WHERE <include refid="flown"/>) AS flights,
+               (SELECT COUNT(*) FROM mission m WHERE <include refid="flown"/> AND m.status = 'DONE') AS done,
+               (SELECT COALESCE(SUM(m.distance), 0) FROM mission m WHERE <include refid="flown"/>) AS meters,
+               (SELECT COALESCE(SUM(TIMESTAMPDIFF(SECOND, m.start_time, m.end_time)), 0)
+                FROM mission m WHERE <include refid="flown"/>) AS seconds,
+               (SELECT COUNT(*) FROM alert WHERE created_at &gt;= #{since}) AS alerts,
+               (SELECT COUNT(*) FROM alert WHERE created_at &gt;= #{since} AND status = 'OPEN') AS openAlerts,
+               (SELECT COUNT(*) FROM finding WHERE created_at &gt;= #{since}) AS findings,
+               (SELECT COUNT(*) FROM finding WHERE created_at &gt;= #{since} AND status = 'CHECKED') AS checked
+    </select>
+
+    <select id="daily" resultType="map">
+        SELECT DATE_FORMAT(m.start_time, '%Y-%m-%d') AS day, SUM(m.status = 'DONE') AS done,
+               SUM(m.status = 'ABORTED') AS aborted
+        FROM mission m
+        WHERE <include refid="flown"/>
+        GROUP BY day
+        ORDER BY day
+    </select>
+
+    <select id="droneMinutes" resultType="map">
+        SELECT d.code AS name, ROUND(SUM(TIMESTAMPDIFF(SECOND, m.start_time, m.end_time)) / 60) AS value,
+               COUNT(*) AS flights
+        FROM mission m JOIN drone d ON m.drone_id = d.id
+        WHERE <include refid="flown"/>
+        GROUP BY d.id, d.code
+        ORDER BY value DESC, d.code
+    </select>
+
+    <select id="routeFlights" resultType="map">
+        SELECT r.name AS name, COUNT(*) AS value, COALESCE(SUM(m.distance), 0) AS meters
+        FROM mission m JOIN route r ON m.route_id = r.id
+        WHERE <include refid="flown"/>
+        GROUP BY r.id, r.name
+        ORDER BY value DESC, r.id
+    </select>
+
+    <select id="alertTypes" resultType="map">
+        SELECT a.type AS type, SUM(a.level = 'WARN') AS warn, SUM(a.level = 'DANGER') AS danger, COUNT(*) AS total
+        FROM alert a
+        WHERE a.created_at &gt;= #{since}
+        GROUP BY a.type
+        ORDER BY total DESC, a.type
+    </select>
+
+    <select id="turbulence" resultType="map">
+        SELECT w.turbulence AS level, COUNT(DISTINCT m.id) AS flights, COUNT(a.id) AS alerts
+        FROM mission m
+                 JOIN weather w ON m.weather_id = w.id
+                 LEFT JOIN alert a ON a.mission_id = m.id
+        WHERE <include refid="flown"/>
+        GROUP BY w.turbulence
+    </select>
+
+    <select id="findingCategories" resultType="map">
+        SELECT f.category AS name, SUM(f.status = 'NEW') AS fresh, SUM(f.status = 'DOING') AS doing,
+               SUM(f.status = 'DONE') AS done, SUM(f.status = 'CHECKED') AS checked, COUNT(*) AS total
+        FROM finding f
+        WHERE f.created_at &gt;= #{since}
+        GROUP BY f.category
+        ORDER BY total DESC, f.category
+    </select>
+
+    <select id="deptHours" resultType="map">
+        SELECT f.dept AS name, COUNT(*) AS n,
+               ROUND(AVG(TIMESTAMPDIFF(MINUTE, f.created_at, f.handled_at)) / 60, 1) AS value
+        FROM finding f
+        WHERE f.created_at &gt;= #{since} AND f.handled_at IS NOT NULL
+        GROUP BY f.dept
+        ORDER BY value DESC, f.dept
+    </select>
+</mapper>

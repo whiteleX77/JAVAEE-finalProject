@@ -107,7 +107,7 @@ public class MissionServiceImpl implements MissionService {
             throw new BizException("请填写计划起飞时间");
         }
         String prefix = "M" + new SimpleDateFormat("yyyyMMdd").format(new Date());
-        m.setCode(prefix + String.format("%03d", dao.countByPrefix(prefix) + 1));
+        m.setCode(prefix + String.format("%03d", dao.lastSeq(prefix) + 1));
         m.setUserId(userId);
         dao.insert(m);
     }

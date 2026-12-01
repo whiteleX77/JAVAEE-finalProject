@@ -65,7 +65,8 @@
         DELETE FROM mission WHERE id = #{id} AND status = 'PENDING'
     </delete>
 
-    <select id="countByPrefix" resultType="int">
-        SELECT COUNT(*) FROM mission WHERE code LIKE CONCAT(#{prefix}, '%')
+    <select id="lastSeq" resultType="int">
+        SELECT COALESCE(MAX(CAST(SUBSTRING(code, 10) AS UNSIGNED)), 0)
+        FROM mission WHERE code LIKE CONCAT(#{prefix}, '%')
     </select>
 </mapper>

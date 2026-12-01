@@ -8,7 +8,7 @@ Spring 6.2、Spring MVC、MyBatis 3.5，用 XML 配置；页面用 JSP 和 JSTL�
 
 ## 运行
 
-1. 在 MySQL 里依次执行 `sql/schema.sql` 和 `sql/data.sql`，会新建 `uav_patrol` 库并导入演示数据。
+1. 在 MySQL 里依次执行 `sql/schema.sql` 和 `sql/data.sql`，会新建 `uav_patrol` 库并导入演示数据。演示数据含近 30 天的巡检任务、轨迹、告警、巡检发现、维保和操作日志，时间都从导入时刻往前推算，什么时候导入统计页都有数据。
 2. 把 `src/main/resources/db.properties.example` 复制一份，改名为 `db.properties`，填上自己的 MySQL 密码。
 3. 用 IDEA 打开项目，等 Maven 导入完成，在右上角选 `Tomcat 11.0.20` 运行，浏览器打开 http://localhost:8080/ 。
 

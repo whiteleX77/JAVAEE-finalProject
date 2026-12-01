@@ -16,6 +16,7 @@
         <a href="${ctx}/drones" class="${nav == 'drones' ? 'on' : ''}">机队</a>
         <a href="${ctx}/alerts" class="${nav == 'alerts' ? 'on' : ''}">告警</a>
         <a href="${ctx}/weather" class="${nav == 'weather' ? 'on' : ''}">风况</a>
+        <a href="${ctx}/stats" class="${nav == 'stats' ? 'on' : ''}">统计</a>
         <c:if test="${sessionScope.user.admin}">
             <span class="sep" aria-hidden="true"></span>
             <a href="${ctx}/users" class="${nav == 'users' ? 'on' : ''}">用户</a>

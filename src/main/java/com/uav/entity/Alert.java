@@ -23,6 +23,10 @@ public class Alert {
     private String handlerName;
 
     public String getTypeName() {
+        return typeName(type);
+    }
+
+    public static String typeName(String type) {
         if (type == null) {
             return "";
         }

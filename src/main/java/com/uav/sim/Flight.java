@@ -287,10 +287,10 @@ public class Flight {
             }
         }
         if (battery < 20) {
-            raise("BAT2", "LOW_BATTERY", "DANGER", String.format("电量 %.0f%%，自动返航", battery));
+            raise("BAT2", "LOW_BATTERY", "DANGER", String.format("电量 %d%%，自动返航", (int) Math.floor(battery)));
             recall("低电量自动返航");
         } else if (battery < 30) {
-            raise("BAT1", "LOW_BATTERY", "WARN", String.format("电量 %.0f%%", battery));
+            raise("BAT1", "LOW_BATTERY", "WARN", String.format("电量 %d%%", (int) Math.floor(battery)));
         }
     }
 

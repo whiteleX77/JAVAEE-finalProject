@@ -118,7 +118,7 @@
             el('line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'seg' + (hit.length ? ' bad' : '')}, layer);
             var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
             var ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-            el('path', {d: 'M-9,-8 L9,0 L-9,8 Z', fill: hit.length ? '#c23b2e' : '#a3236b',
+            el('path', {d: 'M-9,-8 L9,0 L-9,8 Z', fill: hit.length ? '#c33125' : '#a3236b',
                 transform: 'translate(' + mx + ' ' + my + ') rotate(' + ang + ')'}, layer);
         }
         pts.forEach(function (p, i) {

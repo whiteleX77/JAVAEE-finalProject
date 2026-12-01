@@ -1,7 +1,7 @@
 <%@ page pageEncoding="UTF-8" %>
 <defs>
     <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <path d="M0,0 V12" stroke="#c23b2e" stroke-width="3" opacity=".5"/>
+        <path d="M0,0 V12" stroke="#c33125" stroke-width="3" opacity=".5"/>
     </pattern>
     <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
         <path d="M0,1 L9,5 L0,9 Z" fill="#a3236b"/>
