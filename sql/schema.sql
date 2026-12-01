@@ -37,6 +37,7 @@ CREATE TABLE drone (
     sn             VARCHAR(32)   NOT NULL UNIQUE,
     model_id       INT           NOT NULL,
     status         VARCHAR(16)   NOT NULL DEFAULT 'IDLE',
+    link           VARCHAR(8)    NOT NULL DEFAULT 'SIM',
     battery_cycles INT           NOT NULL DEFAULT 0,
     flight_minutes INT           NOT NULL DEFAULT 0,
     home_lng       DECIMAL(10,7) NOT NULL,
@@ -47,6 +48,7 @@ CREATE TABLE drone (
     created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_drone_model FOREIGN KEY (model_id) REFERENCES drone_model (id),
     CONSTRAINT ck_drone_status CHECK (status IN ('IDLE', 'FLYING', 'MAINTAIN', 'RETIRED')),
+    CONSTRAINT ck_drone_link CHECK (link IN ('SIM', 'DEVICE')),
     CONSTRAINT ck_drone_count CHECK (battery_cycles >= 0 AND flight_minutes >= 0)
 ) COMMENT '无人机';
 
@@ -167,7 +169,7 @@ CREATE TABLE alert (
     CONSTRAINT fk_alert_mission FOREIGN KEY (mission_id) REFERENCES mission (id) ON DELETE SET NULL,
     CONSTRAINT fk_alert_drone FOREIGN KEY (drone_id) REFERENCES drone (id),
     CONSTRAINT fk_alert_handler FOREIGN KEY (handler_id) REFERENCES sys_user (id),
-    CONSTRAINT ck_alert CHECK (type IN ('LOW_BATTERY', 'NO_FLY', 'DEVIATION', 'WIND')
+    CONSTRAINT ck_alert CHECK (type IN ('LOW_BATTERY', 'NO_FLY', 'DEVIATION', 'WIND', 'LINK')
         AND level IN ('WARN', 'DANGER') AND status IN ('OPEN', 'CLOSED'))
 ) COMMENT '告警';
 

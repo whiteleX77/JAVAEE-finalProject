@@ -6,15 +6,19 @@ import com.uav.entity.Drone;
 import com.uav.entity.Mission;
 import com.uav.entity.NoFlyZone;
 import com.uav.entity.Route;
+import com.uav.entity.Telemetry;
 import com.uav.entity.Weather;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
 public class Flight {
+    static final long LINK_TIMEOUT = 30_000;
+
     final int missionId;
     final String code;
     final int droneId;
@@ -23,7 +27,6 @@ public class Flight {
     final int routeId;
     final String routeName;
     final double airspeed;
-    final double alt;
     final double drain;
     final double[] home;
     final double[] wind;
@@ -33,8 +36,14 @@ public class Flight {
     final Random rnd;
     final Set<String> armed = new HashSet<>();
     final List<Alert> events = new ArrayList<>();
+    final boolean device;
+    final long launched = System.currentTimeMillis();
 
     List<double[]> path;
+    double alt;
+    long seen = launched;
+    boolean heard;
+    double start = 100;
     int seg;
     double along;
     double covered;
@@ -65,6 +74,7 @@ public class Flight {
         airspeed = r.getSpeed();
         alt = r.getAltitude();
         drain = 100.0 / (d.getModel().getMaxFlightMin() * 60);
+        device = d.isDevice();
         this.path = path;
         home = path.get(0).clone();
         wind = FlightPath.wind(w.getWindSpeed(), w.getWindDir());
@@ -133,6 +143,60 @@ public class Flight {
         }
     }
 
+    void report(double nx, double ny, double h, double v, double bat, List<NoFlyZone> zones) {
+        long now = System.currentTimeMillis();
+        if (heard) {
+            distance += Math.hypot(nx - x, ny - y);
+        } else {
+            start = bat;
+        }
+        if (Math.hypot(nx - x, ny - y) > 0.5) {
+            heading = (Math.toDegrees(Math.atan2(nx - x, y - ny)) + 360) % 360;
+        }
+        x = nx;
+        y = ny;
+        alt = h;
+        speed = v;
+        battery = bat;
+        seen = now;
+        heard = true;
+        seconds = (int) ((now - launched) / 1000);
+        armed.remove("LINK");
+        e = locate();
+        check(zones);
+    }
+
+    void land() {
+        done = true;
+        if (!returning && covered < 0.9 * total) {
+            returning = true;
+            reason = "航线没飞完就降落";
+        }
+    }
+
+    boolean silent(long now) {
+        return now - seen > LINK_TIMEOUT;
+    }
+
+    void watch(long now) {
+        if (silent(now)) {
+            raise("LINK", "LINK", "DANGER", "超过 30 秒没有上报位置");
+        }
+    }
+
+    Telemetry sample(double dz) {
+        Telemetry t = new Telemetry();
+        t.setMissionId(missionId);
+        t.setTs(new Date());
+        t.setLng(Geo.lng(x));
+        t.setLat(Geo.lat(y));
+        t.setAlt(round(alt + dz));
+        t.setSpeed(round(speed));
+        t.setBattery((int) Math.max(0, Math.round(battery)));
+        t.setDeviation(round(Math.abs(e)));
+        return t;
+    }
+
     void recall(String why) {
         if (returning || done) {
             return;
@@ -162,8 +226,46 @@ public class Flight {
     FlightView view() {
         int progress = (int) Math.min(100, Math.round(covered / Math.max(1, total) * 100));
         return new FlightView(missionId, code, droneCode, modelName, routeId, routeName, round(x), round(y),
-                alt, round(speed), round(battery), round(Math.abs(e)), progress, Math.round(heading),
-                returning ? "返航中" : "巡检中", round(home[0]), round(home[1]), seconds);
+                round(alt), round(speed), round(battery), round(Math.abs(e)), progress, Math.round(heading),
+                phase(), round(home[0]), round(home[1]), seconds, device);
+    }
+
+    private String phase() {
+        if (device && silent(System.currentTimeMillis())) {
+            return "通信中断";
+        }
+        if (device && !heard) {
+            return "等待上报";
+        }
+        return returning ? "返航中" : "巡检中";
+    }
+
+    private double locate() {
+        int at = seg;
+        double best = Double.MAX_VALUE;
+        for (int i = seg; i < Math.min(seg + 3, path.size() - 1); i++) {
+            double[] p = path.get(i);
+            double[] q = path.get(i + 1);
+            double d = Geo.segDist(x, y, p[0], p[1], q[0], q[1]);
+            if (d < best - 1e-9) {
+                best = d;
+                at = i;
+            }
+        }
+        double[] p = path.get(at);
+        double[] q = path.get(at + 1);
+        double l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        double t = l < 1e-6 ? 0 : ((x - p[0]) * (q[0] - p[0]) + (y - p[1]) * (q[1] - p[1])) / (l * l);
+        seg = at;
+        along = Math.max(0, Math.min(1, t)) * l;
+        if (!returning) {
+            double before = 0;
+            for (int i = 0; i < seg; i++) {
+                before += Math.hypot(path.get(i + 1)[0] - path.get(i)[0], path.get(i + 1)[1] - path.get(i)[1]);
+            }
+            covered = Math.max(covered, before + along);
+        }
+        return best;
     }
 
     private void check(List<NoFlyZone> zones) {

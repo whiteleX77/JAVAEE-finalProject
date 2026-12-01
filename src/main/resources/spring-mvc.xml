@@ -35,7 +35,12 @@
             <mvc:mapping path="/**"/>
             <mvc:exclude-mapping path="/login"/>
             <mvc:exclude-mapping path="/static/**"/>
+            <mvc:exclude-mapping path="/api/device/**"/>
             <bean class="com.uav.interceptor.LoginInterceptor"/>
+        </mvc:interceptor>
+        <mvc:interceptor>
+            <mvc:mapping path="/api/device/**"/>
+            <bean class="com.uav.interceptor.DeviceInterceptor"/>
         </mvc:interceptor>
     </mvc:interceptors>
 

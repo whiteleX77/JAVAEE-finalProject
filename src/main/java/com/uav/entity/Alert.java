@@ -31,6 +31,7 @@ public class Alert {
             case "NO_FLY" -> "闯入禁飞区";
             case "DEVIATION" -> "偏航";
             case "WIND" -> "大风";
+            case "LINK" -> "通信中断";
             default -> type;
         };
     }

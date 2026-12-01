@@ -3,8 +3,11 @@ package com.uav.common;
 import com.uav.interceptor.LoginInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.NoHandlerFoundException;
@@ -26,6 +29,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ModelAndView tooBig(HttpServletRequest req, HttpServletResponse resp) {
         return reply(req, resp, 400, "图片不能超过 5 MB");
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class})
+    public ModelAndView badRequest(HttpServletRequest req, HttpServletResponse resp) {
+        return reply(req, resp, 400, "请求参数缺失或格式不对");
     }
 
     @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})

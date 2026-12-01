@@ -14,6 +14,25 @@ Spring 6.2、Spring MVC、MyBatis 3.5，用 XML 配置；页面用 JSP 和 JSTL�
 
 演示账号：`admin` / `admin123` 是管理员，`op01` / `123456` 是操作员。
 
+## 设备上报接口
+
+机队里接入方式为“机载设备上报”的无人机，任务派发后模拟器不驱动它，平台等机载设备通过 HTTP 上报位置。演示数据里的 UAV-06 就是这种无人机。请求头都要带 `X-Device-Key`，密钥在 `src/main/resources/app.properties` 的 `device.key`，部署时要改掉默认值。
+
+| 接口 | 说明 |
+|---|---|
+| `GET /api/device/mission?drone=UAV-06` | 取回这架无人机当前任务的航线。航线从起降点出发，经过各航点回到起降点，坐标写成 `[lng, lat]`，另附高度 `alt` 和速度 `speed` |
+| `POST /api/device/telemetry` | 上报一次遥测。平台写入遥测记录，计算偏航，检查禁飞区和电量，再回复指令 |
+
+上报示例：
+
+```json
+{"drone": "UAV-06", "lng": 112.6750427, "lat": 23.2749257, "alt": 50, "speed": 6, "battery": 92, "landed": false}
+```
+
+回复里的 `command` 有三种。`CONTINUE` 表示继续飞。`RETURN` 表示返航，原因写在 `reason` 里，例如人工中止或低电量。`LANDED` 表示已降落，任务结束。超过 30 秒没有上报，平台产生通信中断告警，这时在大屏上点“中止返航”会直接结束任务。
+
+`tools/device.py` 用 Python 标准库模拟一台机载设备。派发 UAV-06 的任务后运行 `python tools/device.py UAV-06`，脚本取回航线，沿航线飞行并每秒上报一次。默认按 4 倍速飞，`--fast 1` 为实时速度，`--drift 40` 让它在第 2、3 段偏出航线 40 m，用来演示偏航告警。也可以用 Postman 按上面的格式手工上报。
+
 ## 素材来源
 
 - 校园底图根据 OpenStreetMap 数据绘制，© OpenStreetMap 贡献者，ODbL 许可。

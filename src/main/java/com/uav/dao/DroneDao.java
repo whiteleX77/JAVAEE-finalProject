@@ -10,6 +10,8 @@ public interface DroneDao {
 
     Drone get(int id);
 
+    Drone getByCode(String code);
+
     int insert(Drone d);
 
     int update(Drone d);

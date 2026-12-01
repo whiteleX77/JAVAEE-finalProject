@@ -44,6 +44,13 @@
                     </select>
                 </label>
                 <label class="field">
+                    <span>接入方式</span>
+                    <select name="link">
+                        <option value="SIM">模拟器驱动</option>
+                        <option value="DEVICE" ${drone.device ? 'selected' : ''}>机载设备上报</option>
+                    </select>
+                </label>
+                <label class="field">
                     <span>电池循环次数</span>
                     <input type="number" name="batteryCycles" value="${drone.batteryCycles}" min="0">
                 </label>

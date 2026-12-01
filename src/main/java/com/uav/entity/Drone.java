@@ -11,6 +11,7 @@ public class Drone {
     private String sn;
     private Integer modelId;
     private String status;
+    private String link;
     private Integer batteryCycles;
     private Integer flightMinutes;
     private Double homeLng;
@@ -21,6 +22,10 @@ public class Drone {
     private String remark;
     private Date createdAt;
     private DroneModel model;
+
+    public boolean isDevice() {
+        return "DEVICE".equals(link);
+    }
 
     public String getStatusName() {
         if (status == null) {
@@ -88,6 +93,14 @@ public class Drone {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getLink() {
+        return link;
+    }
+
+    public void setLink(String link) {
+        this.link = link;
     }
 
     public Integer getBatteryCycles() {

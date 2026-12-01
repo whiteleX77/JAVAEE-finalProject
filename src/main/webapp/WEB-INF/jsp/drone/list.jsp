@@ -56,7 +56,8 @@
         <c:forEach items="${page.list}" var="d">
             <div class="strip st-${d.status}">
                 <span class="band"></span>
-                <span class="code"><c:out value="${d.code}"/></span>
+                <span class="code"><c:out value="${d.code}"/><c:if test="${d.device}"><span
+                        class="sub">机载设备上报</span></c:if></span>
                 <span class="model">
                     <img src="${ctx}${d.image}" alt="">
                     <span>${d.model.name}<br><span class="muted num">续航 ${d.model.maxFlightMin} min</span></span>

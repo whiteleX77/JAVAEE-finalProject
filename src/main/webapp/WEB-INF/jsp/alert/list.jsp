@@ -22,6 +22,7 @@
                 <option value="DEVIATION" ${type == 'DEVIATION' ? 'selected' : ''}>偏航</option>
                 <option value="LOW_BATTERY" ${type == 'LOW_BATTERY' ? 'selected' : ''}>低电量</option>
                 <option value="WIND" ${type == 'WIND' ? 'selected' : ''}>大风</option>
+                <option value="LINK" ${type == 'LINK' ? 'selected' : ''}>通信中断</option>
             </select>
         </label>
         <label class="field">

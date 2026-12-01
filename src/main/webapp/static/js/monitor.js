@@ -84,7 +84,9 @@
         var lvl = f.battery < 20 ? 'crit' : f.battery < 30 ? 'low' : '';
         var dev = f.deviation > 15 ? ' class="hot"' : '';
         return '<div class="fl"><div class="fl-top"><strong class="num">' + esc(f.droneCode) + '</strong>'
-            + '<span>' + esc(f.routeName) + '</span><span class="phase">' + f.phase + '</span></div>'
+            + (f.device ? '<span class="tag-dev">真机</span>' : '')
+            + '<span>' + esc(f.routeName) + '</span>'
+            + '<span class="phase' + (f.phase === '通信中断' ? ' lost' : '') + '">' + f.phase + '</span></div>'
             + '<div class="bat ' + lvl + '"><i style="width:' + Math.max(0, f.battery) + '%"></i></div>'
             + '<div class="fl-nums num"><span>电量 ' + Math.round(f.battery) + '%</span><span>高 ' + f.alt + ' m</span>'
             + '<span>地速 ' + f.speed + '</span><span' + dev + '>偏航 ' + f.deviation + ' m</span>'

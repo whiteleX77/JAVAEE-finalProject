@@ -38,17 +38,23 @@
         WHERE d.id = #{id}
     </select>
 
+    <select id="getByCode" resultMap="droneMap">
+        SELECT <include refid="cols"/>
+        FROM drone d JOIN drone_model m ON d.model_id = m.id
+        WHERE d.code = #{code}
+    </select>
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO drone (code, sn, model_id, status, battery_cycles, home_lng, home_lat,
+        INSERT INTO drone (code, sn, model_id, status, link, battery_cycles, home_lng, home_lat,
                            purchase_date, photo, remark)
-        VALUES (#{code}, #{sn}, #{modelId}, #{status}, #{batteryCycles}, #{homeLng}, #{homeLat},
+        VALUES (#{code}, #{sn}, #{modelId}, #{status}, #{link}, #{batteryCycles}, #{homeLng}, #{homeLat},
                 #{purchaseDate}, #{photo}, #{remark})
     </insert>
 
     <update id="update">
         UPDATE drone
         <set>
-            code = #{code}, sn = #{sn}, model_id = #{modelId}, status = #{status},
+            code = #{code}, sn = #{sn}, model_id = #{modelId}, status = #{status}, link = #{link},
             battery_cycles = #{batteryCycles}, home_lng = #{homeLng}, home_lat = #{homeLat},
             purchase_date = #{purchaseDate}, remark = #{remark},
             <if test="photo != null">photo = #{photo},</if>

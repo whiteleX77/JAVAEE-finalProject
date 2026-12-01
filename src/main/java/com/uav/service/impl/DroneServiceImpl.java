@@ -62,6 +62,12 @@ public class DroneServiceImpl implements DroneService {
         if (!EDITABLE.contains(d.getStatus())) {
             throw new BizException("状态只能选空闲、维护或退役");
         }
+        if (d.getLink() == null) {
+            d.setLink("SIM");
+        }
+        if (!"SIM".equals(d.getLink()) && !d.isDevice()) {
+            throw new BizException("接入方式只能选模拟器或机载设备");
+        }
         if (dao.countByCode(d.getCode(), d.getId()) > 0) {
             throw new BizException("编号 " + d.getCode() + " 已被使用");
         }
