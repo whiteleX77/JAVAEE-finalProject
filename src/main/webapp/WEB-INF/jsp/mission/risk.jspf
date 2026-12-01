@@ -1,0 +1,24 @@
+<%@ page pageEncoding="UTF-8" %>
+<div class="risk">
+    <div class="risk-head">
+        <span class="verdict ${risk.verdict == '可飞' ? 'v-ok' : risk.verdict == '谨慎' ? 'v-caution' : 'v-no'}">
+            ${risk.verdict}</span>
+        <span class="muted">风扰评估，${risk.scenarios} 次阵风仿真</span>
+    </div>
+    <ul class="reasons">
+        <c:forEach items="${risk.reasons}" var="why"><li><c:out value="${why}"/></li></c:forEach>
+    </ul>
+    <div class="readouts num">
+        <div><span>预计用时</span><b>${risk.minutes}</b><small>分钟</small></div>
+        <div><span>预计耗电</span><b><fmt:formatNumber value="${risk.battery}" pattern="0"/></b><small>%</small></div>
+        <div><span>偏航 95% 分位</span><b><fmt:formatNumber value="${risk.devP95}" pattern="0.0"/></b><small>m</small>
+        </div>
+    </div>
+    <dl class="kv num">
+        <dt>阵风标准差</dt><dd><fmt:formatNumber value="${risk.sigma}" pattern="0.00"/> m/s，相关尺度
+        <fmt:formatNumber value="${risk.scale}" pattern="0"/> m</dd>
+        <dt>侵入禁飞区</dt><dd>${risk.hits} / ${risk.scenarios} 次</dd>
+        <dt>平均最小裕度</dt><dd><c:choose><c:when test="${empty risk.marginMean}">没有启用的禁飞区</c:when>
+        <c:otherwise><fmt:formatNumber value="${risk.marginMean}" pattern="0.0"/> m</c:otherwise></c:choose></dd>
+    </dl>
+</div>

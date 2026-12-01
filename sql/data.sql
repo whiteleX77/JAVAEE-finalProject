@@ -83,3 +83,7 @@ INSERT INTO waypoint (route_id, seq, lng, lat) VALUES
     (5, 6, 112.6684907, 23.2686855),
     (5, 7, 112.6699575, 23.2694995),
     (5, 8, 112.6709354, 23.2704943);
+
+INSERT INTO weather (wind_speed, wind_dir, turbulence, user_id, recorded_at) VALUES
+    (6.4, 90, 'MODERATE', 2, NOW() - INTERVAL 26 HOUR),
+    (3.2, 45, 'LIGHT', 2, NOW() - INTERVAL 2 HOUR);

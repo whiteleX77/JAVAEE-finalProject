@@ -19,4 +19,10 @@ public interface DroneDao {
     int countByCode(@Param("code") String code, @Param("id") Integer id);
 
     int countBySn(@Param("sn") String sn, @Param("id") Integer id);
+
+    List<Drone> usable();
+
+    int occupy(int id);
+
+    int release(@Param("id") int id, @Param("minutes") int minutes);
 }

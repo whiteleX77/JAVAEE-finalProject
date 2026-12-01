@@ -20,7 +20,7 @@ public class LoginController {
 
     @GetMapping("/")
     public String home() {
-        return "redirect:/drones";
+        return "redirect:/monitor";
     }
 
     @GetMapping("/login")

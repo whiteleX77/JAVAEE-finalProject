@@ -698,6 +698,417 @@ input:focus, select:focus, textarea:focus {
     font-weight: 400;
 }
 
+.big {
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.big small {
+    margin-left: 6px;
+    color: var(--ink-2);
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.wind-now {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.wstrip {
+    grid-template-columns: 6px 100px 100px 70px 60px minmax(0, 1fr);
+    min-height: 48px;
+    column-gap: 14px;
+}
+
+.lv-MODERATE .band, .lv-WARN .band {
+    background: var(--caution);
+}
+
+.lv-SEVERE .band, .lv-DANGER .band {
+    background: var(--hazard);
+}
+
+.mstrip {
+    grid-template-columns: 6px 150px minmax(0, 1.5fr) 64px 170px 76px 60px 140px;
+}
+
+.st-DONE .band {
+    background: #4d7a5c;
+}
+
+.st-ABORTED .band {
+    background: var(--caution);
+}
+
+.st-DONE .state {
+    color: #4d7a5c;
+}
+
+.st-ABORTED .state {
+    color: var(--caution);
+}
+
+.st-PENDING .state {
+    color: var(--sky);
+}
+
+.chip {
+    padding: 1px 10px;
+    border: 1px solid currentColor;
+    color: var(--sky);
+    font-size: .93rem;
+}
+
+.chip.st-FLYING {
+    color: var(--route);
+}
+
+.chip.st-DONE {
+    color: #4d7a5c;
+}
+
+.chip.st-ABORTED {
+    color: var(--caution);
+}
+
+.head .actions form {
+    margin: 0;
+}
+
+.risk {
+    margin-top: 12px;
+}
+
+.risk-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.verdict {
+    padding: 2px 12px;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: .1em;
+}
+
+.v-ok {
+    background: var(--sky);
+}
+
+.v-caution {
+    background: var(--caution);
+}
+
+.v-no {
+    background: var(--hazard);
+}
+
+.reasons {
+    margin: 10px 0 0;
+    padding-left: 18px;
+}
+
+.risk .kv {
+    margin-top: 12px;
+    grid-template-columns: 104px minmax(0, 1fr);
+}
+
+.leg {
+    fill: none;
+    stroke: var(--route);
+    stroke-width: 3;
+    stroke-dasharray: 10 9;
+    opacity: .75;
+}
+
+.track {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+.pad rect {
+    fill: var(--sheet);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+}
+
+.pad text {
+    fill: var(--ink);
+    font: 700 16px var(--font);
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 4px;
+}
+
+.alert-dot {
+    fill: var(--hazard);
+    stroke: #fff;
+    stroke-width: 3;
+}
+
+.alert-dot.lv-WARN {
+    fill: var(--caution);
+}
+
+.sec {
+    margin: 22px 0 8px;
+    font-size: 1.07rem;
+}
+
+.astrip {
+    grid-template-columns: 6px 124px 96px minmax(0, 1.2fr) minmax(280px, 1fr);
+    min-height: 58px;
+    column-gap: 16px;
+}
+
+.astrip-s {
+    grid-template-columns: 6px 70px minmax(0, 1fr) 54px;
+    min-height: 44px;
+    column-gap: 12px;
+}
+
+.strip.closed {
+    opacity: .72;
+}
+
+.strip.closed .band {
+    background: var(--ink-3);
+}
+
+.close-form {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+}
+
+.close-form input {
+    flex: 1;
+    min-width: 0;
+}
+
+.monitor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    height: calc(100vh - 57px);
+}
+
+.live {
+    position: relative;
+    min-height: 0;
+    background: #e3e7de;
+}
+
+.live svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.stamp {
+    position: absolute;
+    left: 16px;
+    bottom: 12px;
+    padding: 2px 8px;
+    background: rgba(246, 247, 242, .9);
+    border: 1px solid var(--rule);
+}
+
+.toast {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 1px solid var(--rule);
+}
+
+.side {
+    overflow-y: auto;
+    background: var(--sheet);
+    border-left: 1px solid var(--ink);
+}
+
+.panel {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.panel h2 {
+    margin: 0 0 10px;
+    font-size: 1.07rem;
+}
+
+.panel p {
+    margin: 0 0 10px;
+}
+
+.panel.wind {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.panel select {
+    width: 100%;
+}
+
+.fl {
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+}
+
+.fl:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.fl-top {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+}
+
+.fl-top .phase {
+    margin-left: auto;
+    color: var(--route);
+}
+
+.bat {
+    height: 6px;
+    margin: 8px 0 6px;
+    background: rgba(29, 41, 48, .1);
+}
+
+.bat i {
+    display: block;
+    height: 100%;
+    background: var(--sky);
+}
+
+.bat.low i {
+    background: var(--caution);
+}
+
+.bat.crit i {
+    background: var(--hazard);
+}
+
+.fl-nums {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    color: var(--ink-2);
+    font-size: .93rem;
+}
+
+.fl-nums .hot {
+    color: var(--hazard);
+    font-weight: 700;
+}
+
+.fault {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0 8px;
+}
+
+.alist {
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+}
+
+.alist li {
+    padding: 6px 0 6px 10px;
+    border-left: 3px solid var(--caution);
+    margin-bottom: 4px;
+    font-size: .93rem;
+}
+
+.alist li.lv-DANGER {
+    border-left-color: var(--hazard);
+}
+
+.alist li.muted {
+    border-left-color: transparent;
+}
+
+.pend {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 4px 0;
+}
+
+.pend form {
+    margin: 0;
+}
+
+.craft circle {
+    fill: #fff;
+    stroke: var(--route);
+    stroke-width: 3.5;
+}
+
+.craft path {
+    fill: var(--route);
+}
+
+.craft.back circle {
+    stroke: var(--caution);
+}
+
+.craft.back path {
+    fill: var(--caution);
+}
+
+.craft text {
+    fill: var(--ink);
+    font: 700 17px var(--font);
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 5px;
+}
+
+.trail {
+    fill: none;
+    stroke: var(--route);
+    stroke-width: 3;
+    stroke-dasharray: 2 7;
+    stroke-linecap: round;
+    opacity: .7;
+}
+
+.ping {
+    fill: none;
+    stroke: var(--hazard);
+    stroke-width: 5;
+    animation: ping 2.4s ease-out forwards;
+}
+
+.ping.still {
+    animation: none;
+    opacity: .6;
+}
+
+@keyframes ping {
+    from {
+        r: 12px;
+        opacity: 1;
+    }
+    to {
+        r: 110px;
+        opacity: 0;
+    }
+}
+
 .zone {
     fill: url(#hatch);
     stroke: var(--hazard);
@@ -835,8 +1246,16 @@ input:focus, select:focus, textarea:focus {
         display: none;
     }
 
-    .formrow, .login, .split {
+    .formrow, .login, .split, .monitor {
         grid-template-columns: 1fr;
+    }
+
+    .monitor {
+        height: auto;
+    }
+
+    .live {
+        height: 62vh;
     }
 
     .login .chart {

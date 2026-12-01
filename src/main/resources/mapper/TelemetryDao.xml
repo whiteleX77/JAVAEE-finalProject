@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.TelemetryDao">
+    <insert id="insert">
+        INSERT INTO telemetry (mission_id, ts, lng, lat, alt, speed, battery, deviation)
+        VALUES (#{missionId}, #{ts}, #{lng}, #{lat}, #{alt}, #{speed}, #{battery}, #{deviation})
+    </insert>
+
+    <select id="byMission" resultType="Telemetry">
+        SELECT * FROM telemetry WHERE mission_id = #{missionId} ORDER BY ts, id
+    </select>
+</mapper>

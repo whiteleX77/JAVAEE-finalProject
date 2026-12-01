@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.AlertDao">
+    <sql id="cols">
+        SELECT a.*, d.code drone_code, m.code mission_code, u.real_name handler_name
+        FROM alert a
+                 JOIN drone d ON a.drone_id = d.id
+                 LEFT JOIN mission m ON a.mission_id = m.id
+                 LEFT JOIN sys_user u ON a.handler_id = u.id
+    </sql>
+
+    <select id="find" resultType="Alert">
+        <include refid="cols"/>
+        <where>
+            <if test="type != null and type != ''">AND a.type = #{type}</if>
+            <if test="level != null and level != ''">AND a.level = #{level}</if>
+            <if test="status != null and status != ''">AND a.status = #{status}</if>
+            <if test="missionId != null">AND a.mission_id = #{missionId}</if>
+        </where>
+        ORDER BY a.id DESC
+    </select>
+
+    <select id="open" resultType="Alert">
+        <include refid="cols"/>
+        WHERE a.status = 'OPEN'
+        ORDER BY a.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countOpen" resultType="int">
+        SELECT COUNT(*) FROM alert WHERE status = 'OPEN'
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO alert (mission_id, drone_id, type, level, message, lng, lat)
+        VALUES (#{missionId}, #{droneId}, #{type}, #{level}, #{message}, #{lng}, #{lat})
+    </insert>
+
+    <update id="close">
+        UPDATE alert SET status = 'CLOSED', handler_id = #{handlerId}, handled_at = NOW(), note = #{note}
+        WHERE id = #{id} AND status = 'OPEN'
+    </update>
+</mapper>

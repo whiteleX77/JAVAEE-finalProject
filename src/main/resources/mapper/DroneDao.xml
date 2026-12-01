@@ -69,4 +69,21 @@
         SELECT COUNT(*) FROM drone WHERE sn = #{sn}
         <if test="id != null">AND id != #{id}</if>
     </select>
+
+    <select id="usable" resultMap="droneMap">
+        SELECT <include refid="cols"/>
+        FROM drone d JOIN drone_model m ON d.model_id = m.id
+        WHERE d.status != 'RETIRED'
+        ORDER BY d.code
+    </select>
+
+    <update id="occupy">
+        UPDATE drone SET status = 'FLYING' WHERE id = #{id} AND status = 'IDLE'
+    </update>
+
+    <update id="release">
+        UPDATE drone
+        SET status = 'IDLE', battery_cycles = battery_cycles + 1, flight_minutes = flight_minutes + #{minutes}
+        WHERE id = #{id} AND status = 'FLYING'
+    </update>
 </mapper>

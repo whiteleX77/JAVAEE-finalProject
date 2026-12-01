@@ -1,5 +1,6 @@
 package com.uav.entity;
 
+import com.uav.common.Geo;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.util.Date;
@@ -32,6 +33,14 @@ public class Drone {
             case "RETIRED" -> "退役";
             default -> status;
         };
+    }
+
+    public double getHomeX() {
+        return Math.round(Geo.x(homeLng) * 10) / 10.0;
+    }
+
+    public double getHomeY() {
+        return Math.round(Geo.y(homeLat) * 10) / 10.0;
     }
 
     public String getImage() {

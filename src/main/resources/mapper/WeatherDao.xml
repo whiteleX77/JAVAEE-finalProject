@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.WeatherDao">
+    <sql id="cols">
+        SELECT w.*, u.real_name user_name FROM weather w JOIN sys_user u ON w.user_id = u.id
+    </sql>
+
+    <select id="latest" resultType="Weather">
+        <include refid="cols"/>
+        ORDER BY w.recorded_at DESC, w.id DESC LIMIT 1
+    </select>
+
+    <select id="get" resultType="Weather">
+        <include refid="cols"/>
+        WHERE w.id = #{id}
+    </select>
+
+    <select id="find" resultType="Weather">
+        <include refid="cols"/>
+        <where>
+            <if test="turbulence != null and turbulence != ''">
+                w.turbulence = #{turbulence}
+            </if>
+        </where>
+        ORDER BY w.recorded_at DESC, w.id DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO weather (wind_speed, wind_dir, turbulence, user_id)
+        VALUES (#{windSpeed}, #{windDir}, #{turbulence}, #{userId})
+    </insert>
+</mapper>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.MissionDao">
+    <sql id="cols">
+        SELECT m.*, r.name route_name, d.code drone_code, dm.name model_name, u.real_name user_name
+        FROM mission m
+                 JOIN route r ON m.route_id = r.id
+                 JOIN drone d ON m.drone_id = d.id
+                 JOIN drone_model dm ON d.model_id = dm.id
+                 JOIN sys_user u ON m.user_id = u.id
+    </sql>
+
+    <select id="find" resultType="Mission">
+        <include refid="cols"/>
+        <where>
+            <if test="kw != null and kw != ''">
+                AND (m.code LIKE CONCAT('%', #{kw}, '%') OR r.name LIKE CONCAT('%', #{kw}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                AND m.status = #{status}
+            </if>
+            <if test="droneId != null">
+                AND m.drone_id = #{droneId}
+            </if>
+        </where>
+        ORDER BY m.id DESC
+    </select>
+
+    <select id="get" resultType="Mission">
+        <include refid="cols"/>
+        WHERE m.id = #{id}
+    </select>
+
+    <select id="flying" resultType="Mission">
+        <include refid="cols"/>
+        WHERE m.status = 'FLYING'
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO mission (code, route_id, drone_id, user_id, status, plan_time, remark)
+        VALUES (#{code}, #{routeId}, #{droneId}, #{userId}, 'PENDING', #{planTime}, #{remark})
+    </insert>
+
+    <update id="start">
+        UPDATE mission SET status = 'FLYING', start_time = NOW(), weather_id = #{weatherId}
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="finish">
+        UPDATE mission
+        SET status = #{status}, end_time = NOW(), distance = #{distance}, battery_used = #{batteryUsed},
+            remark = CONCAT_WS('；', NULLIF(remark, ''), #{remark})
+        WHERE id = #{id} AND status = 'FLYING'
+    </update>
+
+    <delete id="delete">
+        DELETE FROM mission WHERE id = #{id} AND status = 'PENDING'
+    </delete>
+
+    <select id="countByPrefix" resultType="int">
+        SELECT COUNT(*) FROM mission WHERE code LIKE CONCAT(#{prefix}, '%')
+    </select>
+</mapper>
