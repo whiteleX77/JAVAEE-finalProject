@@ -16,7 +16,7 @@ Spring 6.2、Spring MVC、MyBatis 3.5，用 XML 配置；页面用 JSP 和 JSTL�
 
 ## 测试
 
-`src/test/java` 下是 JUnit 5 测试，在 IDEA 里右键 `java` 目录选“运行所有测试”，或在项目目录执行 `mvn test`。
+`src/test/java` 下是 JUnit 5 测试，在 IDEA 右上角的运行配置里选“全部测试”运行，或在项目目录执行 `mvn test`。
 
 - `TurbulenceTest`、`RiskEvaluatorTest` 是纯单元测试，检查湍流公式和风扰评估的判定规则。
 - `MissionServiceTest`、`FindingServiceTest`、`MaintenanceServiceTest` 加载 Spring 容器，连本机的 `uav_patrol` 库，要先导入演示数据。检查派发事务和维保事务失败时整体回滚、巡检发现的状态流转、删除任务后编号不重复。
