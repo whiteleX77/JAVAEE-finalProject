@@ -37,4 +37,5 @@ build/
 .vscode/
 
 ### Mac OS ###
-.DS_Store__pycache__/
+.DS_Store
+__pycache__/
