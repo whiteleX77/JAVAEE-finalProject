@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<g fill="none" stroke="#1d2930" stroke-width="2" stroke-linecap="round">
+<path d="M100,100 L67.1,54.7" stroke-width="5"/>
+<path d="M100,100 L57.1,136.0" stroke-width="5"/>
+<path d="M100,100 L132.9,54.7" stroke-width="5"/>
+<path d="M100,100 L142.9,136.0" stroke-width="5"/>
+<rect x="83.0" y="64.0" width="34" height="72" rx="15" fill="#f6f7f2"/>
+<rect x="87" y="54.0" width="26" height="12" rx="4" fill="#f6f7f2"/>
+<circle cx="95" cy="60.0" r="2.4" fill="#1d2930"/>
+<circle cx="105" cy="60.0" r="2.4" fill="#1d2930"/>
+<circle cx="67.1" cy="54.7" r="26" stroke-width="1.4" stroke-dasharray="4 4"/>
+<circle cx="67.1" cy="54.7" r="4.5" fill="#1d2930"/>
+<circle cx="57.1" cy="136.0" r="26" stroke-width="1.4" stroke-dasharray="4 4"/>
+<circle cx="57.1" cy="136.0" r="4.5" fill="#1d2930"/>
+<circle cx="132.9" cy="54.7" r="26" stroke-width="1.4" stroke-dasharray="4 4"/>
+<circle cx="132.9" cy="54.7" r="4.5" fill="#1d2930"/>
+<circle cx="142.9" cy="136.0" r="26" stroke-width="1.4" stroke-dasharray="4 4"/>
+<circle cx="142.9" cy="136.0" r="4.5" fill="#1d2930"/>
+<path d="M100,124.0 v6" stroke="#a3236b" stroke-width="3"/>
+</g></svg>

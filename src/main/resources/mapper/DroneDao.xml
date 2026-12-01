@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.DroneDao">
+    <resultMap id="droneMap" type="Drone" autoMapping="true">
+        <id property="id" column="id"/>
+        <association property="model" javaType="DroneModel" columnPrefix="m_" autoMapping="true">
+            <id property="id" column="id"/>
+        </association>
+    </resultMap>
+
+    <sql id="cols">
+        d.*, m.id m_id, m.name m_name, m.maker m_maker, m.max_flight_min m_max_flight_min,
+        m.max_speed m_max_speed, m.max_wind m_max_wind, m.image m_image
+    </sql>
+
+    <select id="find" resultMap="droneMap">
+        SELECT <include refid="cols"/>
+        FROM drone d JOIN drone_model m ON d.model_id = m.id
+        <where>
+            <if test="kw != null and kw != ''">
+                AND (d.code LIKE CONCAT('%', #{kw}, '%') OR d.sn LIKE CONCAT('%', #{kw}, '%'))
+            </if>
+            <if test="modelId != null">
+                AND d.model_id = #{modelId}
+            </if>
+            <if test="status != null and status != ''">
+                AND d.status = #{status}
+            </if>
+        </where>
+        ORDER BY d.code
+    </select>
+
+    <select id="get" resultMap="droneMap">
+        SELECT <include refid="cols"/>
+        FROM drone d JOIN drone_model m ON d.model_id = m.id
+        WHERE d.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO drone (code, sn, model_id, status, battery_cycles, home_lng, home_lat,
+                           purchase_date, photo, remark)
+        VALUES (#{code}, #{sn}, #{modelId}, #{status}, #{batteryCycles}, #{homeLng}, #{homeLat},
+                #{purchaseDate}, #{photo}, #{remark})
+    </insert>
+
+    <update id="update">
+        UPDATE drone
+        <set>
+            code = #{code}, sn = #{sn}, model_id = #{modelId}, status = #{status},
+            battery_cycles = #{batteryCycles}, home_lng = #{homeLng}, home_lat = #{homeLat},
+            purchase_date = #{purchaseDate}, remark = #{remark},
+            <if test="photo != null">photo = #{photo},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM drone WHERE id = #{id}
+    </delete>
+
+    <select id="countByCode" resultType="int">
+        SELECT COUNT(*) FROM drone WHERE code = #{code}
+        <if test="id != null">AND id != #{id}</if>
+    </select>
+
+    <select id="countBySn" resultType="int">
+        SELECT COUNT(*) FROM drone WHERE sn = #{sn}
+        <if test="id != null">AND id != #{id}</if>
+    </select>
+</mapper>

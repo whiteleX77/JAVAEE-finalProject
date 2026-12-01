@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.OpLogDao">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO op_log (user_id, username, action, uri, ip, cost_ms, ok, error)
+        VALUES (#{userId}, #{username}, #{action}, #{uri}, #{ip}, #{costMs}, #{ok}, #{error})
+    </insert>
+</mapper>

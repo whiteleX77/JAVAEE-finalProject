@@ -1,0 +1,55 @@
+package com.uav.common;
+
+import com.uav.interceptor.LoginInterceptor;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.servlet.view.json.MappingJackson2JsonView;
+
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+@ControllerAdvice
+public class GlobalExceptionHandler {
+    private static final Logger log = Logger.getLogger(GlobalExceptionHandler.class.getName());
+
+    @ExceptionHandler(BizException.class)
+    public ModelAndView biz(BizException e, HttpServletRequest req, HttpServletResponse resp) {
+        return reply(req, resp, e instanceof NotFoundException ? 404 : 400, e.getMessage());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ModelAndView tooBig(HttpServletRequest req, HttpServletResponse resp) {
+        return reply(req, resp, 400, "图片不能超过 5 MB");
+    }
+
+    @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
+    public ModelAndView notFound(HttpServletRequest req, HttpServletResponse resp) {
+        return reply(req, resp, 404, "没有这个页面");
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ModelAndView other(Exception e, HttpServletRequest req, HttpServletResponse resp) {
+        log.log(Level.SEVERE, req.getRequestURI(), e);
+        return reply(req, resp, 500, "服务器出错：" + e.getClass().getSimpleName());
+    }
+
+    private ModelAndView reply(HttpServletRequest req, HttpServletResponse resp, int status, String msg) {
+        resp.setStatus(status);
+        if (LoginInterceptor.isAjax(req)) {
+            ModelAndView mv = new ModelAndView(new MappingJackson2JsonView());
+            mv.addObject("code", status);
+            mv.addObject("msg", msg);
+            return mv;
+        }
+        ModelAndView mv = new ModelAndView("error");
+        mv.addObject("status", status);
+        mv.addObject("msg", msg);
+        return mv;
+    }
+}

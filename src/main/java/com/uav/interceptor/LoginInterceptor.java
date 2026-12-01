@@ -1,0 +1,49 @@
+package com.uav.interceptor;
+
+import com.uav.entity.User;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+public class LoginInterceptor implements HandlerInterceptor {
+
+    @Override
+    public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) throws Exception {
+        HttpSession session = req.getSession(false);
+        User user = session == null ? null : (User) session.getAttribute("user");
+        if (user == null) {
+            deny(req, resp, 401, "登录已过期，请重新登录");
+            return false;
+        }
+        if (handler instanceof HandlerMethod hm && !user.isAdmin()
+                && (hm.hasMethodAnnotation(Admin.class) || hm.getBeanType().isAnnotationPresent(Admin.class))) {
+            deny(req, resp, 403, "只有管理员可以进行这项操作");
+            return false;
+        }
+        return true;
+    }
+
+    private void deny(HttpServletRequest req, HttpServletResponse resp, int status, String msg) throws Exception {
+        if (isAjax(req)) {
+            resp.setStatus(status);
+            resp.setContentType("application/json;charset=UTF-8");
+            resp.getWriter().write("{\"code\":" + status + ",\"msg\":\"" + msg + "\"}");
+        } else if (status == 401) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+        } else {
+            resp.setStatus(status);
+            req.setAttribute("status", status);
+            req.setAttribute("msg", msg);
+            req.getRequestDispatcher("/WEB-INF/jsp/error.jsp").forward(req, resp);
+        }
+    }
+
+    public static boolean isAjax(HttpServletRequest req) {
+        String accept = req.getHeader("Accept");
+        return "XMLHttpRequest".equals(req.getHeader("X-Requested-With"))
+                || (accept != null && accept.startsWith("application/json"))
+                || req.getRequestURI().startsWith(req.getContextPath() + "/api/");
+    }
+}
