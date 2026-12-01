@@ -7,4 +7,16 @@
         INSERT INTO op_log (user_id, username, action, uri, ip, cost_ms, ok, error)
         VALUES (#{userId}, #{username}, #{action}, #{uri}, #{ip}, #{costMs}, #{ok}, #{error})
     </insert>
+
+    <select id="find" resultType="OpLog">
+        SELECT * FROM op_log
+        <where>
+            <if test="username != null and username != ''">AND username = #{username}</if>
+            <if test="action != null and action != ''">AND action LIKE CONCAT('%', #{action}, '%')</if>
+            <if test="ok != null">AND ok = #{ok}</if>
+            <if test="from != null">AND created_at &gt;= #{from}</if>
+            <if test="to != null">AND created_at &lt; DATE_ADD(#{to}, INTERVAL 1 DAY)</if>
+        </where>
+        ORDER BY id DESC
+    </select>
 </mapper>

@@ -1,18 +1,30 @@
 package com.uav.interceptor;
 
 import com.uav.entity.User;
+import com.uav.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 public class LoginInterceptor implements HandlerInterceptor {
+    @Autowired
+    private UserService users;
 
     @Override
     public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) throws Exception {
         HttpSession session = req.getSession(false);
         User user = session == null ? null : (User) session.getAttribute("user");
+        if (user != null) {
+            user = users.active(user.getId());
+            if (user == null) {
+                session.invalidate();
+            } else {
+                session.setAttribute("user", user);
+            }
+        }
         if (user == null) {
             deny(req, resp, 401, "登录已过期，请重新登录");
             return false;

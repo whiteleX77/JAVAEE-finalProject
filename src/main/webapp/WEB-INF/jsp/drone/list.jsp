@@ -7,6 +7,7 @@
 </head>
 <body>
 <c:set var="nav" value="drones"/>
+<c:set var="tab" value="drones"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
     <div class="head">
@@ -16,6 +17,7 @@
             <div class="actions"><a class="btn" href="${ctx}/drones/new">登记无人机</a></div>
         </c:if>
     </div>
+    <%@ include file="../common/fleettabs.jspf" %>
 
     <form class="filters" method="get" action="${ctx}/drones">
         <label class="field">
@@ -69,6 +71,7 @@
                                                     maxFractionDigits="1"/> h</span>
                 <span class="muted"><c:out value="${d.remark}"/></span>
                 <span class="ops">
+                    <a href="${ctx}/maintenance?droneId=${d.id}">维保</a>
                     <c:if test="${sessionScope.user.admin}">
                         <a href="${ctx}/drones/${d.id}/edit">编辑</a>
                         <form method="post" action="${ctx}/drones/${d.id}/delete"

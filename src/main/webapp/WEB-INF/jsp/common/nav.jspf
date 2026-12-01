@@ -16,9 +16,15 @@
         <a href="${ctx}/drones" class="${nav == 'drones' ? 'on' : ''}">机队</a>
         <a href="${ctx}/alerts" class="${nav == 'alerts' ? 'on' : ''}">告警</a>
         <a href="${ctx}/weather" class="${nav == 'weather' ? 'on' : ''}">风况</a>
+        <c:if test="${sessionScope.user.admin}">
+            <span class="sep" aria-hidden="true"></span>
+            <a href="${ctx}/users" class="${nav == 'users' ? 'on' : ''}">用户</a>
+            <a href="${ctx}/logs" class="${nav == 'logs' ? 'on' : ''}">日志</a>
+        </c:if>
     </nav>
     <div class="who">
-        <strong><c:out value="${sessionScope.user.realName}"/></strong>
+        <a class="me ${nav == 'password' ? 'on' : ''}" href="${ctx}/password" title="修改密码"><strong><c:out
+                value="${sessionScope.user.realName}"/></strong></a>
         <span class="role">${sessionScope.user.roleName}</span>
         <a href="${ctx}/logout">退出</a>
     </div>

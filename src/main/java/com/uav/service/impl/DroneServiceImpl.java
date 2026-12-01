@@ -47,6 +47,11 @@ public class DroneServiceImpl implements DroneService {
     }
 
     @Override
+    public List<Drone> all() {
+        return dao.find(null, null, null);
+    }
+
+    @Override
     public List<DroneModel> models() {
         return modelDao.all();
     }

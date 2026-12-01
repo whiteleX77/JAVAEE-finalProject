@@ -12,6 +12,8 @@ public interface DroneService {
 
     Drone get(int id);
 
+    List<Drone> all();
+
     List<DroneModel> models();
 
     void save(Drone d, MultipartFile photo);

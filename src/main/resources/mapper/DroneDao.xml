@@ -44,6 +44,11 @@
         WHERE d.code = #{code}
     </select>
 
+    <update id="maintain">
+        UPDATE drone SET status = #{status}<if test="reset">, battery_cycles = 0</if>
+        WHERE id = #{id} AND status != 'FLYING'
+    </update>
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO drone (code, sn, model_id, status, link, battery_cycles, home_lng, home_lat,
                            purchase_date, photo, remark)

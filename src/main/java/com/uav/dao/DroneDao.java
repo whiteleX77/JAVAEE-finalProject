@@ -12,6 +12,8 @@ public interface DroneDao {
 
     Drone getByCode(String code);
 
+    int maintain(@Param("id") int id, @Param("status") String status, @Param("reset") boolean reset);
+
     int insert(Drone d);
 
     int update(Drone d);
