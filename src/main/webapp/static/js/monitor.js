@@ -4,6 +4,7 @@
     var seen = null;
     var routesDrawn = '';
     var quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var today = '';
 
     function $(id) {
         return document.getElementById(id);
@@ -77,26 +78,33 @@
         $('trails').innerHTML = trail.join('');
         $('craft').innerHTML = craft.join('');
         $('nfly').textContent = list.length;
+        $('nfly').classList.toggle('on', list.length > 0);
         $('flights').innerHTML = list.length ? list.map(card).join('') : '<p class="muted">现在没有执行中的任务。</p>';
     }
 
     function card(f) {
         var lvl = f.battery < 20 ? 'crit' : f.battery < 30 ? 'low' : '';
-        var dev = f.deviation > 15 ? ' class="hot"' : '';
-        return '<div class="fl"><div class="fl-top"><strong class="num">' + esc(f.droneCode) + '</strong>'
+        var state = f.phase === '通信中断' ? ' lost' : f.phase === '返航中' ? ' back' : '';
+        return '<div class="fl' + state + '"><div class="fl-top"><strong class="num">' + esc(f.droneCode) + '</strong>'
             + (f.device ? '<span class="tag-dev">真机</span>' : '')
-            + '<span>' + esc(f.routeName) + '</span>'
-            + '<span class="phase' + (f.phase === '通信中断' ? ' lost' : '') + '">' + f.phase + '</span></div>'
+            + '<span class="phase">' + f.phase + '</span></div>'
+            + '<div class="fl-route"><span class="num">' + esc(f.code) + '</span>' + esc(f.routeName) + '</div>'
             + '<div class="bat ' + lvl + '"><i style="width:' + Math.max(0, f.battery) + '%"></i></div>'
-            + '<div class="fl-nums num"><span>电量 ' + Math.round(f.battery) + '%</span><span>高 ' + f.alt + ' m</span>'
-            + '<span>地速 ' + f.speed + '</span><span' + dev + '>偏航 ' + f.deviation + ' m</span>'
-            + '<span>进度 ' + f.progress + '%</span></div></div>';
+            + '<dl class="fl-nums num">' + cell('电量', Math.round(f.battery) + '%', lvl === 'crit')
+            + cell('高度', f.alt + ' m') + cell('地速', f.speed + ' m/s')
+            + cell('偏航', f.deviation + ' m', f.deviation > 15) + cell('进度', f.progress + '%') + '</dl></div>';
+    }
+
+    function cell(k, v, hot) {
+        return '<div' + (hot ? ' class="hot"' : '') + '><dt>' + k + '</dt><dd>' + v + '</dd></div>';
     }
 
     function drawAlerts(list, total) {
         $('nalert').textContent = total;
+        $('nalert').classList.toggle('hot', total > 0);
         $('alerts').innerHTML = list.map(function (a) {
-            var t = (a.createdAt || '').slice(11, 19);
+            var c = a.createdAt || '';
+            var t = c.slice(0, 10) === today ? c.slice(11, 19) : c.slice(5, 16);
             return '<li class="lv-' + a.level + '"><span class="num">' + t + '</span> ' + esc(a.message) + '</li>';
         }).join('') || '<li class="muted">没有未处理的告警</li>';
         var fresh = list.filter(function (a) { return seen && !seen[a.id] && a.x != null; });
@@ -125,7 +133,9 @@
     }
 
     function render(d) {
-        $('clock').textContent = d.time;
+        $('clock').textContent = d.time.slice(11);
+        today = d.time.slice(0, 10);
+        $('date').textContent = today;
         drawWeather(d.weather);
         drawRoutes(d.routes);
         drawFlights(d.flights);
@@ -144,9 +154,14 @@
             .then(function (res) {
                 if (res.code === 0) {
                     render(res.data);
+                    $('link').textContent = '每秒刷新';
+                    $('link').classList.remove('hot');
                 }
             })
-            .catch(function () {})
+            .catch(function () {
+                $('link').textContent = '连接中断，正在重试';
+                $('link').classList.add('hot');
+            })
             .finally(function () { setTimeout(poll, 1000); });
     }
 

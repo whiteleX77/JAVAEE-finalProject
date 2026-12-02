@@ -1237,29 +1237,36 @@ input:focus, select:focus, textarea:focus {
 
 .monitor {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-columns: minmax(0, 1fr) clamp(440px, 30vw, 600px);
     height: calc(100vh - 57px);
 }
 
 .live {
+    --pad: clamp(16px, 2vw, 40px);
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-height: 0;
-    background: #e3e7de;
+    padding: var(--pad);
+}
+
+.live figure {
+    width: 100%;
+    max-width: calc((100vh - 110px - 2 * var(--pad)) * 1776 / 1256);
+    margin: 0;
 }
 
 .live svg {
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 1776 / 1256;
 }
 
-.stamp {
-    position: absolute;
-    left: 16px;
-    bottom: 12px;
-    padding: 2px 8px;
-    background: rgba(246, 247, 242, .9);
-    border: 1px solid var(--rule);
+.live .legend {
+    margin-top: 10px;
+    padding: 0 .68% 0 2.48%;
 }
 
 .toast {
@@ -1274,16 +1281,38 @@ input:focus, select:focus, textarea:focus {
     overflow-y: auto;
     background: var(--sheet);
     border-left: 1px solid var(--ink);
+    font-size: 1.07rem;
+}
+
+.side .hot {
+    color: var(--hazard);
+    font-weight: 700;
+}
+
+.side-head {
+    padding: 16px 24px 14px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.clock {
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: .02em;
+}
+
+.side-head .muted {
+    font-size: .93rem;
 }
 
 .panel {
-    padding: 14px 18px;
+    padding: 16px 24px;
     border-bottom: 1px solid var(--rule);
 }
 
 .panel h2 {
-    margin: 0 0 10px;
-    font-size: 1.07rem;
+    margin: 0 0 12px;
+    font-size: 1.14rem;
 }
 
 .panel p {
@@ -1293,21 +1322,70 @@ input:focus, select:focus, textarea:focus {
 .panel.wind {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
 }
 
 .panel select {
     width: 100%;
 }
 
-.fl {
-    padding: 10px 0;
-    border-top: 1px solid var(--rule);
+.counts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--rule);
 }
 
-.fl:first-child {
-    border-top: 0;
-    padding-top: 0;
+.counts a {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 24px 14px;
+    color: var(--ink-2);
+    font-size: .93rem;
+    transition: background-color .15s;
+}
+
+.counts a + a {
+    border-left: 1px solid var(--rule);
+}
+
+.counts a:hover {
+    background: var(--paper);
+    text-decoration: none;
+}
+
+.counts .num {
+    color: var(--ink);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.counts .num.on {
+    color: var(--route);
+}
+
+.counts .num.hot {
+    color: var(--hazard);
+}
+
+.fl {
+    margin-bottom: 10px;
+    padding: 10px 14px 12px;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--route);
+}
+
+.fl:last-child {
+    margin-bottom: 0;
+}
+
+.fl.back {
+    border-left-color: var(--caution);
+}
+
+.fl.lost {
+    border-left-color: var(--hazard);
 }
 
 .fl-top {
@@ -1316,14 +1394,29 @@ input:focus, select:focus, textarea:focus {
     align-items: baseline;
 }
 
+.fl-top strong {
+    font-size: 1.22rem;
+}
+
 .fl-top .phase {
     margin-left: auto;
     color: var(--route);
+    font-weight: 700;
 }
 
-.fl-top .phase.lost {
+.fl.back .phase {
+    color: var(--caution);
+}
+
+.fl.lost .phase {
     color: var(--hazard);
-    font-weight: 700;
+}
+
+.fl-route {
+    display: flex;
+    gap: 10px;
+    color: var(--ink-2);
+    font-size: .93rem;
 }
 
 .tag-dev {
@@ -1340,7 +1433,7 @@ input:focus, select:focus, textarea:focus {
 
 .bat {
     height: 6px;
-    margin: 8px 0 6px;
+    margin: 10px 0 8px;
     background: rgba(29, 41, 48, .1);
 }
 
@@ -1359,16 +1452,25 @@ input:focus, select:focus, textarea:focus {
 }
 
 .fl-nums {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-    color: var(--ink-2);
-    font-size: .93rem;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
 }
 
-.fl-nums .hot {
-    color: var(--hazard);
+.fl-nums dt {
+    color: var(--ink-3);
+    font-size: .86rem;
+}
+
+.fl-nums dd {
+    margin: 0;
     font-weight: 700;
+    white-space: nowrap;
+}
+
+.fl-nums .hot dd {
+    color: var(--hazard);
 }
 
 .fault {
@@ -1385,10 +1487,9 @@ input:focus, select:focus, textarea:focus {
 }
 
 .alist li {
-    padding: 6px 0 6px 10px;
-    border-left: 3px solid var(--caution);
     margin-bottom: 4px;
-    font-size: .93rem;
+    padding: 6px 0 6px 12px;
+    border-left: 3px solid var(--caution);
 }
 
 .alist li.lv-DANGER {
@@ -1561,6 +1662,11 @@ input:focus, select:focus, textarea:focus {
     width: min(360px, 100%);
 }
 
+.signin .logo {
+    display: block;
+    margin-bottom: 20px;
+}
+
 .signin .site {
     color: var(--ink-2);
     font-size: 1.07rem;
@@ -1585,19 +1691,53 @@ input:focus, select:focus, textarea:focus {
     margin-top: 6px;
 }
 
-.atlas .legend {
+.legend {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 22px;
     color: var(--ink-2);
     font-size: .93rem;
 }
 
-.atlas .legend i {
+.atlas .legend {
+    justify-content: space-between;
+}
+
+.legend i {
     display: inline-block;
     width: 18px;
     height: 12px;
     margin-right: 8px;
     vertical-align: -1px;
+}
+
+.legend .lg-route, .legend .lg-trail {
+    height: 0;
+    border-top: 3px solid var(--route);
+    vertical-align: 4px;
+}
+
+.legend .lg-trail {
+    border-top-style: dotted;
+}
+
+.legend .lg-craft {
+    width: 13px;
+    height: 13px;
+    border: 2.5px solid var(--route);
+    border-radius: 50%;
+    background: #fff;
+}
+
+.legend .lg-craft.back {
+    border-color: var(--caution);
+}
+
+.legend .lg-pad {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--ink);
+    background: var(--sheet);
 }
 
 .legend .lz {
@@ -1659,7 +1799,11 @@ input:focus, select:focus, textarea:focus {
     }
 
     .live {
-        height: 62vh;
+        --pad: 16px;
+    }
+
+    .live figure {
+        max-width: none;
     }
 
     .login .atlas {

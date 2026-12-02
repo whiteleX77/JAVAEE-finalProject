@@ -27,6 +27,7 @@
     </section>
     <section class="signin">
         <div class="signin-box">
+            <img class="logo" src="${ctx}/static/img/logo.svg" alt="" width="56" height="56">
             <div class="site">广州应用科技学院 肇庆校区</div>
             <h1>校园无人机巡检<br>调度与实时监控平台</h1>
             <form method="post" action="${ctx}/login">

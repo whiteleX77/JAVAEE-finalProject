@@ -1,10 +1,7 @@
 <%@ page pageEncoding="UTF-8" %>
 <header class="bar">
     <a class="brand" href="${ctx}/">
-        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-            <path d="M11 2 L20 11 L11 20 L2 11 Z" fill="none" stroke="#a3236b" stroke-width="2.4"/>
-            <circle cx="11" cy="11" r="2.6" fill="#1d2930"/>
-        </svg>
+        <img src="${ctx}/static/img/logo.svg" alt="" width="26" height="26">
         无人机巡检调度台
     </a>
     <nav class="nav">
