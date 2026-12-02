@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="common/head.jspf" %>
-    <title>实时监控 | 无人机巡检调度台</title>
+    <title>实时监控 | 校园无人机服务平台</title>
 </head>
 <body data-ctx="${ctx}">
 <c:set var="nav" value="monitor"/>
@@ -31,7 +31,7 @@
                 <span><i class="lg-route"></i>计划航线</span>
                 <span><i class="lg-trail"></i>实际轨迹</span>
                 <span><i class="lg-craft"></i>执行中</span>
-                <span><i class="lg-craft back"></i>返航中</span>
+                <span><i class="lg-craft ret"></i>返航中</span>
                 <span><i class="lg-pad"></i>起降点</span>
             </figcaption>
         </figure>
@@ -47,13 +47,14 @@
             <div>
                 <div class="big num"><span id="ws">—</span><small>m/s</small></div>
                 <div id="wdesc" class="muted"></div>
-                <a href="${ctx}/weather">录入风况</a>
+                <a href="${ctx}/weather">风况与侦察</a>
             </div>
         </div>
-        <div class="counts">
+        <div class="counts four">
             <a href="${ctx}/missions?status=FLYING"><span class="num" id="nfly">0</span>在飞架次</a>
             <a href="${ctx}/alerts?status=OPEN"><span class="num" id="nalert">0</span>未处理告警</a>
-            <a href="${ctx}/missions?status=PENDING"><span class="num">${fn:length(pending)}</span>待派发</a>
+            <a href="${ctx}/orders?status=QUEUED&amp;dept="><span class="num" id="nqueue">0</span>待配送</a>
+            <a href="${ctx}/findings?source=PUBLIC&amp;status=NEW"><span class="num" id="nreport">0</span>待核实上报</a>
         </div>
         <div class="panel">
             <h2>在飞架次</h2>
@@ -65,26 +66,34 @@
             <a href="${ctx}/alerts?status=OPEN">去处理</a>
         </div>
         <div class="panel">
-            <h2>待派发</h2>
+            <h2>待起飞</h2>
             <c:forEach items="${pending}" var="m">
                 <div class="pend">
                     <a class="num" href="${ctx}/missions/${m.id}">${m.code}</a>
-                    <span><c:out value="${m.routeName}"/>，${m.droneCode}</span>
-                    <form method="post" action="${ctx}/missions/${m.id}/start">
-                        <button class="link-btn" type="submit">派发</button>
-                    </form>
+                    <span><span class="type-tag ty-${m.type}">${m.typeName}</span><c:out value="${m.name}"/>，${m.droneCode}</span>
+                    <c:choose>
+                        <c:when test="${m.type == 'DELIVERY'}">
+                            <a href="${ctx}/orders/${m.orderId}">装货起飞</a>
+                        </c:when>
+                        <c:otherwise>
+                            <form method="post" action="${ctx}/missions/${m.id}/start">
+                                <button class="link-btn" type="submit">派发</button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
                 </div>
             </c:forEach>
-            <c:if test="${empty pending}"><p class="muted">没有待派发的任务，<a href="${ctx}/missions/new">新建一个</a>。</p></c:if>
+            <c:if test="${empty pending}"><p class="muted">没有待起飞的任务。</p></c:if>
         </div>
         <div class="panel">
             <h2>故障注入</h2>
-            <p class="muted">演示用：对选中的架次注入故障，看告警和返航是否按规则触发。</p>
+            <p class="muted">演示用：对选中的架次注入故障，看告警、返航和投放检查是否按规则触发。</p>
             <select id="target" aria-label="选择架次"></select>
             <div class="fault">
                 <button class="btn ghost" type="button" data-fault="battery">电量骤降</button>
                 <button class="btn ghost" type="button" data-fault="gust">强阵风</button>
                 <button class="btn ghost" type="button" data-fault="drift">导航漂移</button>
+                <button class="btn ghost" type="button" data-fault="crowd">投放点聚集</button>
                 <button class="btn" type="button" data-fault="abort">中止返航</button>
             </div>
             <p id="faultMsg" class="muted num"></p>

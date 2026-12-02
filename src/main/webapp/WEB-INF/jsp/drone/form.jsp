@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>${empty drone.id ? '登记无人机' : '编辑无人机'} | 无人机巡检调度台</title>
+    <title>${empty drone.id ? '登记无人机' : '编辑无人机'} | 校园无人机服务平台</title>
 </head>
 <body>
 <c:set var="nav" value="drones"/>
@@ -51,6 +51,12 @@
                         <option value="DEVICE" ${drone.device ? 'selected' : ''}>机载设备上报</option>
                     </select>
                 </label>
+                <fieldset class="field wide duties">
+                    <span>职能</span>
+                    <label><input type="checkbox" name="duty" value="PATROL" ${drone.can('PATROL') ? 'checked' : ''}> 巡检和核实</label>
+                    <label><input type="checkbox" name="duty" value="DELIVERY" ${drone.can('DELIVERY') ? 'checked' : ''}> 配送（要有吊运挂载）</label>
+                    <label><input type="checkbox" name="duty" value="SCOUT" ${drone.can('SCOUT') ? 'checked' : ''}> 气象侦察</label>
+                </fieldset>
                 <label class="field">
                     <span>电池循环次数</span>
                     <input type="number" name="batteryCycles" value="${drone.batteryCycles}" min="0">

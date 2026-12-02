@@ -2,31 +2,44 @@
 <header class="bar">
     <a class="brand" href="${ctx}/">
         <img src="${ctx}/static/img/logo.svg?v=${applicationScope.ver}" alt="" width="26" height="26">
-        无人机巡检调度台
+        校园无人机服务平台
     </a>
     <nav class="nav">
         <span class="wash" aria-hidden="true"></span>
         <span class="mark" aria-hidden="true"></span>
-        <a href="${ctx}/monitor" class="${nav == 'monitor' ? 'on' : ''}">监控</a>
-        <a href="${ctx}/missions" class="${nav == 'missions' ? 'on' : ''}">任务</a>
-        <a href="${ctx}/findings" class="${nav == 'findings' ? 'on' : ''}">巡检发现</a>
-        <a href="${ctx}/routes" class="${nav == 'routes' ? 'on' : ''}">航线</a>
-        <a href="${ctx}/zones" class="${nav == 'zones' ? 'on' : ''}">禁飞区</a>
-        <a href="${ctx}/drones" class="${nav == 'drones' ? 'on' : ''}">机队</a>
-        <a href="${ctx}/alerts" class="${nav == 'alerts' ? 'on' : ''}">告警</a>
-        <a href="${ctx}/weather" class="${nav == 'weather' ? 'on' : ''}">风况</a>
-        <a href="${ctx}/stats" class="${nav == 'stats' ? 'on' : ''}">统计</a>
-        <c:if test="${sessionScope.user.admin}">
-            <span class="sep" aria-hidden="true"></span>
-            <a href="${ctx}/users" class="${nav == 'users' ? 'on' : ''}">用户</a>
-            <a href="${ctx}/logs" class="${nav == 'logs' ? 'on' : ''}">日志</a>
-        </c:if>
+        <c:choose>
+            <c:when test="${sessionScope.user.staff}">
+                <a href="${ctx}/monitor" class="${nav == 'monitor' ? 'on' : ''}">监控</a>
+                <a href="${ctx}/orders" class="${nav == 'orders' ? 'on' : ''}">服务单</a>
+                <a href="${ctx}/findings" class="${nav == 'findings' ? 'on' : ''}">上报与发现</a>
+                <a href="${ctx}/missions" class="${nav == 'missions' ? 'on' : ''}">任务</a>
+                <a href="${ctx}/drones" class="${nav == 'drones' ? 'on' : ''}">机队</a>
+                <a href="${ctx}/routes" class="${nav == 'air' ? 'on' : ''}">空域</a>
+                <a href="${ctx}/weather" class="${nav == 'weather' ? 'on' : ''}">风况</a>
+                <a href="${ctx}/alerts" class="${nav == 'alerts' ? 'on' : ''}">告警</a>
+                <a href="${ctx}/stats" class="${nav == 'stats' ? 'on' : ''}">统计</a>
+                <c:if test="${sessionScope.user.admin}">
+                    <span class="sep" aria-hidden="true"></span>
+                    <a href="${ctx}/ratings" class="${nav == 'ratings' ? 'on' : ''}">评价</a>
+                    <a href="${ctx}/users" class="${nav == 'users' ? 'on' : ''}">用户</a>
+                    <a href="${ctx}/logs" class="${nav == 'logs' ? 'on' : ''}">日志</a>
+                </c:if>
+            </c:when>
+            <c:otherwise>
+                <a href="${ctx}/me" class="${nav == 'me' ? 'on' : ''}">我的服务</a>
+                <a href="${ctx}/me/orders" class="${nav == 'myorders' ? 'on' : ''}">配送记录</a>
+                <a href="${ctx}/me/reports" class="${nav == 'myreports' ? 'on' : ''}">我的上报</a>
+                <a href="${ctx}/me/ratings" class="${nav == 'myratings' ? 'on' : ''}">我的评价</a>
+            </c:otherwise>
+        </c:choose>
     </nav>
     <script>slide(document.querySelector('.nav'), 'nav');</script>
     <div class="who">
+        <a class="bell ${nav == 'notices' ? 'on' : ''}" href="${ctx}/notices" title="通知">通知<c:if
+                test="${unread > 0}"><b class="num">${unread}</b></c:if></a>
         <a class="me ${nav == 'password' ? 'on' : ''}" href="${ctx}/password" title="修改密码"><strong><c:out
                 value="${sessionScope.user.realName}"/></strong></a>
-        <span class="role">${sessionScope.user.roleName}</span>
+        <span class="role">${sessionScope.user.roleName}<c:if test="${not empty sessionScope.user.dept}">，${sessionScope.user.dept}</c:if></span>
         <a href="${ctx}/logout">退出</a>
     </div>
 </header>

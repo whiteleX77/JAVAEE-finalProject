@@ -24,18 +24,39 @@ public class Finding {
     private String routeName;
     private String droneCode;
     private String reporterName;
+    private String source;
+    private Integer verifyMissionId;
+    private Boolean verified;
+    private String verifyNote;
+    private Date arrivedAt;
+    private String reporterRole;
+    private String reporterPhone;
+    private String verifyCode;
+    private String verifyStatus;
+    private String verifyDrone;
+    private Integer stars;
 
     public String getStatusName() {
         if (status == null) {
             return "";
         }
         return switch (status) {
-            case "NEW" -> "待处理";
+            case "NEW" -> isPublic() ? "待核实" : "待处理";
+            case "VERIFYING" -> "核实中";
+            case "FALSE" -> "不属实";
             case "DOING" -> "处理中";
             case "DONE" -> "已处理";
             case "CHECKED" -> "已复核";
             default -> status;
         };
+    }
+
+    public boolean isPublic() {
+        return "PUBLIC".equals(source);
+    }
+
+    public String getSourceName() {
+        return isPublic() ? "师生上报" : "无人机巡检";
     }
 
     public double getX() {
@@ -196,5 +217,93 @@ public class Finding {
 
     public void setReporterName(String reporterName) {
         this.reporterName = reporterName;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public Integer getVerifyMissionId() {
+        return verifyMissionId;
+    }
+
+    public void setVerifyMissionId(Integer verifyMissionId) {
+        this.verifyMissionId = verifyMissionId;
+    }
+
+    public Boolean getVerified() {
+        return verified;
+    }
+
+    public void setVerified(Boolean verified) {
+        this.verified = verified;
+    }
+
+    public String getVerifyNote() {
+        return verifyNote;
+    }
+
+    public void setVerifyNote(String verifyNote) {
+        this.verifyNote = verifyNote;
+    }
+
+    public Date getArrivedAt() {
+        return arrivedAt;
+    }
+
+    public void setArrivedAt(Date arrivedAt) {
+        this.arrivedAt = arrivedAt;
+    }
+
+    public String getReporterPhone() {
+        return reporterPhone;
+    }
+
+    public void setReporterPhone(String reporterPhone) {
+        this.reporterPhone = reporterPhone;
+    }
+
+    public String getReporterRole() {
+        return reporterRole;
+    }
+
+    public void setReporterRole(String reporterRole) {
+        this.reporterRole = reporterRole;
+    }
+
+    public String getVerifyCode() {
+        return verifyCode;
+    }
+
+    public void setVerifyCode(String verifyCode) {
+        this.verifyCode = verifyCode;
+    }
+
+    public String getVerifyStatus() {
+        return verifyStatus;
+    }
+
+    public void setVerifyStatus(String verifyStatus) {
+        this.verifyStatus = verifyStatus;
+    }
+
+    public String getVerifyDrone() {
+        return verifyDrone;
+    }
+
+    public void setVerifyDrone(String verifyDrone) {
+        this.verifyDrone = verifyDrone;
+    }
+
+    public Integer getStars() {
+        return stars;
+    }
+
+    public void setStars(Integer stars) {
+        this.stars = stars;
     }
 }

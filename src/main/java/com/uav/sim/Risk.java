@@ -1,27 +1,30 @@
 package com.uav.sim;
 
+import com.uav.entity.Weather;
+
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Risk {
     public static final String OK = "可飞";
     public static final String CAUTION = "谨慎";
     public static final String NO = "不建议";
 
-    private String verdict;
+    private String verdict = OK;
     private final List<String> reasons = new ArrayList<>();
+    private final Map<String, String> metrics = new LinkedHashMap<>();
+    private String method = "风扰评估";
+    private String driftName = "预计最大偏航";
     private double length;
     private double seconds;
     private double battery;
     private double windSpeed;
     private double maxWind;
-    private double sigma;
-    private double scale;
-    private double devMean;
-    private double devP95;
-    private int scenarios;
-    private int hits;
-    private Double marginMean;
+    private double drift;
+    private String windNote;
+    private Weather weather;
 
     public boolean isRejected() {
         return NO.equals(verdict);
@@ -29,6 +32,26 @@ public class Risk {
 
     public int getMinutes() {
         return (int) Math.ceil(seconds / 60);
+    }
+
+    public void caution(String why) {
+        if (OK.equals(verdict)) {
+            verdict = CAUTION;
+            reasons.clear();
+        }
+        reasons.add(why);
+    }
+
+    public void reject(String why) {
+        if (OK.equals(verdict)) {
+            reasons.clear();
+        }
+        verdict = NO;
+        reasons.add(0, why);
+    }
+
+    public void metric(String name, String value) {
+        metrics.put(name, value);
     }
 
     public String getVerdict() {
@@ -41,6 +64,26 @@ public class Risk {
 
     public List<String> getReasons() {
         return reasons;
+    }
+
+    public Map<String, String> getMetrics() {
+        return metrics;
+    }
+
+    public String getMethod() {
+        return method;
+    }
+
+    public void setMethod(String method) {
+        this.method = method;
+    }
+
+    public String getDriftName() {
+        return driftName;
+    }
+
+    public void setDriftName(String driftName) {
+        this.driftName = driftName;
     }
 
     public double getLength() {
@@ -83,59 +126,27 @@ public class Risk {
         this.maxWind = maxWind;
     }
 
-    public double getSigma() {
-        return sigma;
+    public double getDrift() {
+        return drift;
     }
 
-    public void setSigma(double sigma) {
-        this.sigma = sigma;
+    public void setDrift(double drift) {
+        this.drift = drift;
     }
 
-    public double getScale() {
-        return scale;
+    public String getWindNote() {
+        return windNote;
     }
 
-    public void setScale(double scale) {
-        this.scale = scale;
+    public void setWindNote(String windNote) {
+        this.windNote = windNote;
     }
 
-    public double getDevMean() {
-        return devMean;
+    public Weather getWeather() {
+        return weather;
     }
 
-    public void setDevMean(double devMean) {
-        this.devMean = devMean;
-    }
-
-    public double getDevP95() {
-        return devP95;
-    }
-
-    public void setDevP95(double devP95) {
-        this.devP95 = devP95;
-    }
-
-    public int getScenarios() {
-        return scenarios;
-    }
-
-    public void setScenarios(int scenarios) {
-        this.scenarios = scenarios;
-    }
-
-    public int getHits() {
-        return hits;
-    }
-
-    public void setHits(int hits) {
-        this.hits = hits;
-    }
-
-    public Double getMarginMean() {
-        return marginMean;
-    }
-
-    public void setMarginMean(Double marginMean) {
-        this.marginMean = marginMean;
+    public void setWeather(Weather weather) {
+        this.weather = weather;
     }
 }

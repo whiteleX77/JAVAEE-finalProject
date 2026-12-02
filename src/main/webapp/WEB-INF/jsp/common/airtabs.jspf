@@ -1,0 +1,8 @@
+<%@ page pageEncoding="UTF-8" %>
+<nav class="tabs">
+    <span class="mark" aria-hidden="true"></span>
+    <a href="${ctx}/routes" class="${tab == 'routes' ? 'on' : ''}">航线</a>
+    <a href="${ctx}/zones" class="${tab == 'zones' ? 'on' : ''}">禁飞区</a>
+    <a href="${ctx}/places" class="${tab == 'places' ? 'on' : ''}">地点与接驳柜</a>
+</nav>
+<script>slide(document.querySelector('.tabs'), 'tabs');</script>

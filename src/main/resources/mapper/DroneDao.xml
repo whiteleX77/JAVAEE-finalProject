@@ -12,7 +12,7 @@
 
     <sql id="cols">
         d.*, m.id m_id, m.name m_name, m.maker m_maker, m.max_flight_min m_max_flight_min,
-        m.max_speed m_max_speed, m.max_wind m_max_wind, m.image m_image
+        m.max_speed m_max_speed, m.max_wind m_max_wind, m.max_payload_g m_max_payload_g, m.image m_image
     </sql>
 
     <select id="find" resultMap="droneMap">
@@ -46,13 +46,13 @@
 
     <update id="maintain">
         UPDATE drone SET status = #{status}<if test="reset">, battery_cycles = 0</if>
-        WHERE id = #{id} AND status != 'FLYING'
+        WHERE id = #{id} AND status IN ('IDLE', 'MAINTAIN', 'RETIRED')
     </update>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO drone (code, sn, model_id, status, link, battery_cycles, home_lng, home_lat,
+        INSERT INTO drone (code, sn, model_id, status, link, duties, battery_cycles, home_lng, home_lat,
                            purchase_date, photo, remark)
-        VALUES (#{code}, #{sn}, #{modelId}, #{status}, #{link}, #{batteryCycles}, #{homeLng}, #{homeLat},
+        VALUES (#{code}, #{sn}, #{modelId}, #{status}, #{link}, #{duties}, #{batteryCycles}, #{homeLng}, #{homeLat},
                 #{purchaseDate}, #{photo}, #{remark})
     </insert>
 
@@ -60,7 +60,7 @@
         UPDATE drone
         <set>
             code = #{code}, sn = #{sn}, model_id = #{modelId}, status = #{status}, link = #{link},
-            battery_cycles = #{batteryCycles}, home_lng = #{homeLng}, home_lat = #{homeLat},
+            duties = #{duties}, battery_cycles = #{batteryCycles}, home_lng = #{homeLng}, home_lat = #{homeLat},
             purchase_date = #{purchaseDate}, remark = #{remark},
             <if test="photo != null">photo = #{photo},</if>
         </set>
@@ -88,8 +88,23 @@
         ORDER BY d.code
     </select>
 
+    <select id="idle" resultMap="droneMap">
+        SELECT <include refid="cols"/>
+        FROM drone d JOIN drone_model m ON d.model_id = m.id
+        WHERE d.status = 'IDLE' AND d.link = 'SIM' AND FIND_IN_SET(#{duty}, d.duties) AND m.max_payload_g >= #{payload}
+        ORDER BY d.code
+    </select>
+
     <update id="occupy">
-        UPDATE drone SET status = 'FLYING' WHERE id = #{id} AND status = 'IDLE'
+        UPDATE drone SET status = 'FLYING' WHERE id = #{id} AND status = #{from}
+    </update>
+
+    <update id="reserve">
+        UPDATE drone SET status = 'RESERVED' WHERE id = #{id} AND status = 'IDLE'
+    </update>
+
+    <update id="unreserve">
+        UPDATE drone SET status = 'IDLE' WHERE id = #{id} AND status = 'RESERVED'
     </update>
 
     <update id="release">

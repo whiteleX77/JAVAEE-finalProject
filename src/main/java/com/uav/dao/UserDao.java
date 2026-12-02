@@ -12,9 +12,13 @@ public interface UserDao {
 
     List<User> find(@Param("kw") String kw, @Param("role") String role, @Param("enabled") Boolean enabled);
 
+    List<User> staff(String dept);
+
     int insert(User u);
 
     int update(User u);
+
+    int setPlace(@Param("id") int id, @Param("placeId") Integer placeId);
 
     int setPassword(@Param("id") int id, @Param("password") String password, @Param("salt") String salt);
 

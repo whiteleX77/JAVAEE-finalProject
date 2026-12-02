@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.OrderDao">
+    <sql id="cols">
+        SELECT o.id, o.code, o.user_id, o.category, o.item, o.weight_g, o.pickup_id, o.place_id,
+               COALESCE(o.target_lng, pl.lng) target_lng, COALESCE(o.target_lat, pl.lat) target_lat,
+               o.urgent, o.dept, o.status, o.mission_id, o.finding_id, o.staff_id, o.postponed, o.pickup_code,
+               o.remark, o.note, o.created_at, o.accepted_at, o.assigned_at, o.delivered_at, o.received_at,
+               u.real_name user_name, u.role user_role, u.phone, pl.name place_name, pk.name pickup_name,
+               pk.lng pickup_lng, pk.lat pickup_lat,
+               s.real_name staff_name, d.code drone_code, m.code mission_code, m.status mission_status,
+               r.stars
+        FROM service_order o
+                 JOIN sys_user u ON o.user_id = u.id
+                 JOIN place pk ON o.pickup_id = pk.id
+                 LEFT JOIN place pl ON o.place_id = pl.id
+                 LEFT JOIN sys_user s ON o.staff_id = s.id
+                 LEFT JOIN mission m ON o.mission_id = m.id
+                 LEFT JOIN drone d ON m.drone_id = d.id
+                 LEFT JOIN rating r ON r.order_id = o.id
+    </sql>
+
+    <sql id="live">o.status IN ('SUBMITTED', 'QUEUED', 'ASSIGNED', 'DELIVERING', 'DELIVERED')</sql>
+
+    <select id="find" resultType="ServiceOrder">
+        <include refid="cols"/>
+        <where>
+            <if test="status != null and status != ''">AND o.status = #{status}</if>
+            <if test="category != null and category != ''">AND o.category = #{category}</if>
+            <if test="dept != null and dept != ''">AND o.dept = #{dept}</if>
+            <if test="kw != null and kw != ''">
+                AND (o.code LIKE CONCAT('%', #{kw}, '%') OR u.real_name LIKE CONCAT('%', #{kw}, '%'))
+            </if>
+        </where>
+        ORDER BY <include refid="live"/> DESC,
+                 FIELD(o.status, 'SUBMITTED', 'QUEUED', 'ASSIGNED', 'DELIVERING', 'DELIVERED'),
+                 IF(<include refid="live"/>, o.urgent, 0) DESC,
+                 IF(<include refid="live"/>, o.postponed, 0) DESC,
+                 IF(<include refid="live"/>, o.created_at, NULL), o.created_at DESC, o.id DESC
+    </select>
+
+    <select id="mine" resultType="ServiceOrder">
+        <include refid="cols"/>
+        WHERE o.user_id = #{userId}
+        ORDER BY o.id DESC
+    </select>
+
+    <select id="get" resultType="ServiceOrder">
+        <include refid="cols"/>
+        WHERE o.id = #{id}
+    </select>
+
+    <select id="byMission" resultType="ServiceOrder">
+        <include refid="cols"/>
+        WHERE o.mission_id = #{missionId}
+    </select>
+
+    <select id="byFinding" resultType="ServiceOrder">
+        <include refid="cols"/>
+        WHERE o.finding_id = #{findingId}
+        ORDER BY o.id
+    </select>
+
+    <select id="preemptable" resultType="ServiceOrder">
+        <include refid="cols"/>
+        WHERE o.status = 'ASSIGNED' AND o.urgent = 0 AND m.status = 'PENDING'
+        ORDER BY o.assigned_at DESC
+    </select>
+
+    <select id="ahead" resultType="int">
+        SELECT COUNT(*) FROM service_order x JOIN service_order o ON o.id = #{id}
+        WHERE x.status = 'QUEUED' AND x.id != o.id
+          AND (x.urgent > o.urgent OR x.urgent = o.urgent AND (x.postponed > o.postponed
+              OR x.postponed = o.postponed AND (x.created_at &lt; o.created_at
+                  OR x.created_at = o.created_at AND x.id &lt; o.id)))
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM service_order WHERE status = #{status}
+    </select>
+
+    <select id="lastSeq" resultType="int">
+        SELECT COALESCE(MAX(CAST(SUBSTRING(code, 10) AS UNSIGNED)), 0)
+        FROM service_order WHERE code LIKE CONCAT(#{prefix}, '%')
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO service_order (code, user_id, category, item, weight_g, pickup_id, place_id, target_lng,
+                                   target_lat, urgent, dept, status, finding_id, staff_id, accepted_at, remark)
+        VALUES (#{code}, #{userId}, #{category}, #{item}, #{weightG}, #{pickupId}, #{placeId}, #{targetLng},
+                #{targetLat}, #{urgent}, #{dept}, #{status}, #{findingId}, #{staffId},
+                <choose><when test="status == 'QUEUED'">NOW()</when><otherwise>NULL</otherwise></choose>,
+                #{remark})
+    </insert>
+
+    <update id="accept">
+        UPDATE service_order SET status = 'QUEUED', staff_id = #{staffId}, accepted_at = NOW()
+        WHERE id = #{id} AND status = 'SUBMITTED'
+    </update>
+
+    <update id="reject">
+        UPDATE service_order SET status = 'REJECTED', staff_id = #{staffId}, note = #{note}
+        WHERE id = #{id} AND status IN ('SUBMITTED', 'QUEUED')
+    </update>
+
+    <update id="assign">
+        UPDATE service_order SET status = 'ASSIGNED', mission_id = #{missionId}, pickup_code = #{code},
+                                 assigned_at = NOW()
+        WHERE id = #{id} AND status = 'QUEUED'
+    </update>
+
+    <update id="takeoff">
+        UPDATE service_order SET status = 'DELIVERING' WHERE id = #{id} AND status = 'ASSIGNED'
+    </update>
+
+    <update id="delivered">
+        UPDATE service_order SET status = 'DELIVERED', delivered_at = NOW() WHERE id = #{id} AND status = 'DELIVERING'
+    </update>
+
+    <update id="requeue">
+        UPDATE service_order
+        SET status = 'QUEUED', mission_id = NULL, pickup_code = NULL, assigned_at = NULL,
+            postponed = postponed + 1, note = #{note}
+        WHERE id = #{id} AND status IN ('ASSIGNED', 'DELIVERING')
+    </update>
+
+    <update id="unassign">
+        UPDATE service_order SET status = 'QUEUED', mission_id = NULL, pickup_code = NULL, assigned_at = NULL
+        WHERE id = #{id} AND status = 'ASSIGNED'
+    </update>
+
+    <update id="receive">
+        UPDATE service_order SET status = 'DONE', received_at = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND status = 'DELIVERED'
+    </update>
+
+    <update id="cancel">
+        UPDATE service_order SET status = 'CANCELLED', note = #{note}, mission_id = NULL, pickup_code = NULL
+        WHERE id = #{id} AND status IN ('SUBMITTED', 'QUEUED', 'ASSIGNED')
+    </update>
+</mapper>

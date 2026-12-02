@@ -3,10 +3,11 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>禁飞区 | 无人机巡检调度台</title>
+    <title>禁飞区 | 校园无人机服务平台</title>
 </head>
 <body>
-<c:set var="nav" value="zones"/>
+<c:set var="nav" value="air"/>
+<c:set var="tab" value="zones"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
     <div class="head">
@@ -16,6 +17,7 @@
             <div class="actions"><a class="btn" href="${ctx}/zones/new">新增禁飞区</a></div>
         </c:if>
     </div>
+    <%@ include file="../common/airtabs.jspf" %>
     <c:if test="${not empty msg}"><div class="flash"><c:out value="${msg}"/></div></c:if>
 
     <div class="split">

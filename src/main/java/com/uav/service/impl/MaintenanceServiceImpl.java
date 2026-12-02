@@ -4,6 +4,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.uav.aop.Log;
 import com.uav.common.BizException;
+import com.uav.common.Checks;
 import com.uav.common.NotFoundException;
 import com.uav.dao.DroneDao;
 import com.uav.dao.MaintenanceDao;
@@ -50,17 +51,14 @@ public class MaintenanceServiceImpl implements MaintenanceService {
         if (d == null) {
             throw new BizException("请选择无人机");
         }
-        if (!TYPES.contains(m.getType())) {
-            throw new BizException("维保类型只能选保养、维修、换电池或固件升级");
-        }
-        if (!AFTER.contains(after)) {
-            throw new BizException("维保后的状态只能选空闲、维护或退役");
-        }
+        Checks.oneOf(TYPES, m.getType(), "维保类型只能选保养、维修、换电池或固件升级");
+        Checks.oneOf(AFTER, after, "维保后的状态只能选空闲、维护或退役");
         check(m);
         m.setUserId(userId);
         dao.insert(m);
         if (droneDao.maintain(d.getId(), after, "换电池".equals(m.getType())) == 0) {
-            throw new BizException(d.getCode() + " 正在执行任务，落地后再登记维保");
+            throw new BizException(d.getCode() + ("RESERVED".equals(d.getStatus())
+                    ? " 已派给配送单，先撤回派单再登记维保" : " 正在执行任务，落地后再登记维保"));
         }
     }
 
@@ -80,9 +78,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
     }
 
     private void check(Maintenance m) {
-        if (m.getContent() == null || m.getContent().isBlank() || m.getContent().length() > 255) {
-            throw new BizException("维保内容要填，最多 255 个字");
-        }
+        Checks.text(m.getContent(), 255, "维保内容要填，最多 255 个字");
         if (m.getCost() == null) {
             m.setCost(BigDecimal.ZERO);
         }

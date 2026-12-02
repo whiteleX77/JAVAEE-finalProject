@@ -3,18 +3,26 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>巡检发现 | 无人机巡检调度台</title>
+    <title>上报与发现 | 校园无人机服务平台</title>
 </head>
 <body>
 <c:set var="nav" value="findings"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
     <div class="head">
-        <h1>巡检发现</h1>
+        <h1>上报与发现</h1>
         <span class="count num">${page.total} 条</span>
-        <div class="actions"><a class="btn" href="${ctx}/findings/new">上报问题</a></div>
+        <div class="actions"><a class="btn" href="${ctx}/findings/new">登记巡检发现</a></div>
     </div>
     <form class="filters" method="get" action="${ctx}/findings">
+        <label class="field">
+            <span>来源</span>
+            <select name="source">
+                <option value="">全部来源</option>
+                <option value="PUBLIC" ${source == 'PUBLIC' ? 'selected' : ''}>师生上报</option>
+                <option value="DRONE" ${source == 'DRONE' ? 'selected' : ''}>巡检发现</option>
+            </select>
+        </label>
         <label class="field">
             <span>问题类型</span>
             <select name="category">
@@ -28,7 +36,9 @@
             <span>状态</span>
             <select name="status">
                 <option value="">全部状态</option>
-                <option value="NEW" ${status == 'NEW' ? 'selected' : ''}>待处理</option>
+                <option value="NEW" ${status == 'NEW' ? 'selected' : ''}>待处理或待核实</option>
+                <option value="VERIFYING" ${status == 'VERIFYING' ? 'selected' : ''}>核实中</option>
+                <option value="FALSE" ${status == 'FALSE' ? 'selected' : ''}>不属实</option>
                 <option value="DOING" ${status == 'DOING' ? 'selected' : ''}>处理中</option>
                 <option value="DONE" ${status == 'DONE' ? 'selected' : ''}>已处理</option>
                 <option value="CHECKED" ${status == 'CHECKED' ? 'selected' : ''}>已复核</option>
@@ -58,7 +68,7 @@
                     <a href="${ctx}/findings/${pin.id}"><%@ include file="pin.jspf" %></a>
                 </c:forEach>
             </svg>
-            <p class="hint">图钉颜色：红色待处理，琥珀处理中，蓝色已处理，绿色已复核；带感叹号的是紧急问题。</p>
+            <p class="hint">图钉颜色：红色待处理或待核实，品红核实中，琥珀处理中，蓝色已处理，绿色已复核，灰色不属实。带感叹号的是紧急问题。</p>
         </div>
         <div>
             <div class="strips">
@@ -68,6 +78,7 @@
                         <span>
                             <a href="${ctx}/findings/${f.id}"><strong>${f.category}</strong></a>
                             <c:if test="${f.urgent}"><span class="tag-urgent">紧急</span></c:if>
+                            <c:if test="${f.source == 'PUBLIC'}"><span class="tag-pub">师生上报</span></c:if>
                             <span class="sub"><c:out value="${f.description}"/></span>
                         </span>
                         <span>${f.dept}<span class="sub num"><fmt:formatDate value="${f.createdAt}"
@@ -75,7 +86,7 @@
                         <span class="state">${f.statusName}</span>
                     </div>
                 </c:forEach>
-                <c:if test="${empty page.list}"><div class="empty">没有符合条件的巡检发现。</div></c:if>
+                <c:if test="${empty page.list}"><div class="empty">没有符合条件的记录。</div></c:if>
             </div>
             <c:if test="${page.pages > 1}">
                 <nav class="pager num">
@@ -84,6 +95,7 @@
                             <c:param name="category" value="${category}"/>
                             <c:param name="status" value="${status}"/>
                             <c:param name="dept" value="${dept}"/>
+                            <c:param name="source" value="${source}"/>
                             <c:param name="page" value="${n}"/>
                         </c:url>
                         <c:choose>

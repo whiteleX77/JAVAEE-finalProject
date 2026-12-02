@@ -33,14 +33,23 @@ class RiskEvaluatorTest {
         return w;
     }
 
-    private Risk run(double airspeed, Weather w, List<NoFlyZone> zones, long seed) {
-        return evaluator.evaluate(square, airspeed, 50, w, model(), zones, seed);
+    private static NoFlyZone zone(double x, double y, int r) {
+        NoFlyZone z = new NoFlyZone();
+        z.setCode("T-01");
+        z.setCenterLng(Geo.lng(x));
+        z.setCenterLat(Geo.lat(y));
+        z.setRadius(r);
+        return z;
+    }
+
+    private Risk run(double airspeed, Weather w, List<NoFlyZone> zones) {
+        return evaluator.evaluate(square, 0, airspeed, 50, w, model(), zones, 1);
     }
 
     @Test
     @DisplayName("小风、远离禁飞区的航线判为可飞")
     void calmIsOk() {
-        Risk r = run(8, weather(2, 45, "LIGHT"), List.of(), 1);
+        Risk r = run(8, weather(2, 45, "LIGHT"), List.of());
         assertEquals(Risk.OK, r.getVerdict());
         assertEquals(800, r.getLength(), 1e-6);
     }
@@ -48,7 +57,7 @@ class RiskEvaluatorTest {
     @Test
     @DisplayName("风速超过机型抗风上限判为不建议")
     void windAboveLimit() {
-        Risk r = run(15, weather(13, 90, "LIGHT"), List.of(), 1);
+        Risk r = run(15, weather(13, 90, "LIGHT"), List.of());
         assertTrue(r.isRejected());
         assertTrue(r.getReasons().stream().anyMatch(s -> s.contains("抗风上限 12 m/s")));
     }
@@ -56,7 +65,7 @@ class RiskEvaluatorTest {
     @Test
     @DisplayName("侧风达到巡航速度时判为不建议")
     void crosswindBlocks() {
-        Risk r = run(5, weather(6, 90, "LIGHT"), List.of(), 1);
+        Risk r = run(5, weather(6, 90, "LIGHT"), List.of());
         assertTrue(r.isRejected());
         assertTrue(r.getReasons().contains("有航段逆风或侧风超过巡航速度，无法保持航向"));
     }
@@ -64,28 +73,27 @@ class RiskEvaluatorTest {
     @Test
     @DisplayName("直线航段穿过禁飞区时判为不建议并写明禁飞区编号")
     void legThroughZone() {
-        NoFlyZone z = new NoFlyZone();
-        z.setCode("T-01");
-        z.setCenterLng(Geo.lng(700));
-        z.setCenterLat(Geo.lat(300));
-        z.setRadius(30);
-        Risk r = run(8, weather(2, 45, "LIGHT"), List.of(z), 1);
+        Risk r = run(8, weather(2, 45, "LIGHT"), List.of(zone(700, 300, 30)));
         assertTrue(r.isRejected());
         assertTrue(r.getReasons().get(0).contains("T-01"));
     }
 
     @Test
-    @DisplayName("同一组输入和种子，评估结果完全相同")
-    void sameSeedSameResult() {
-        Weather w = weather(4, 30, "MODERATE");
-        assertEquals(run(8, w, List.of(), 7).getDevP95(), run(8, w, List.of(), 7).getDevP95());
+    @DisplayName("悬停时间计入用时和耗电")
+    void hoverCounts() {
+        Weather calm = weather(0, 0, "LIGHT");
+        Risk fly = run(8, calm, List.of());
+        Risk stay = evaluator.evaluate(square, 120, 8, 50, calm, model(), List.of(), 1);
+        assertEquals(fly.getSeconds() + 120, stay.getSeconds(), 1e-6);
+        assertTrue(stay.getBattery() > fly.getBattery());
     }
 
     @Test
-    @DisplayName("湍流越强，阵风下的偏航越大")
-    void turbulenceRaisesDeviation() {
-        double light = run(8, weather(3, 30, "LIGHT"), List.of(), 7).getDevP95();
-        double severe = run(8, weather(3, 30, "SEVERE"), List.of(), 7).getDevP95();
-        assertTrue(severe > light);
+    @DisplayName("湍流越强，预计偏航越大，离禁飞区太近时从可飞变成谨慎、不建议")
+    void turbulenceNeedsMoreRoom() {
+        List<NoFlyZone> near = List.of(zone(700, 240, 50));
+        assertEquals(Risk.OK, run(8, weather(2, 45, "LIGHT"), near).getVerdict());
+        assertEquals(Risk.CAUTION, run(8, weather(2, 45, "MODERATE"), near).getVerdict());
+        assertEquals(Risk.NO, run(8, weather(2, 45, "SEVERE"), near).getVerdict());
     }
 }

@@ -1,0 +1,9 @@
+<%@ page pageEncoding="UTF-8" %>
+<div class="strip mostrip os-${o.status}">
+    <span class="band"></span>
+    <span><a href="${ctx}/me/orders/${o.id}"><strong>${o.category}</strong></a><c:if test="${o.urgent}"><span
+            class="tag-urgent">紧急</span></c:if>
+        <span class="sub"><c:out value="${o.item}"/></span></span>
+    <span>送到 <c:out value="${o.targetName}"/><span class="sub num">${o.code}</span></span>
+    <span class="state">${o.statusName}</span>
+</div>

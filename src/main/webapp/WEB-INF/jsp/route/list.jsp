@@ -3,10 +3,11 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>航线 | 无人机巡检调度台</title>
+    <title>航线 | 校园无人机服务平台</title>
 </head>
 <body>
-<c:set var="nav" value="routes"/>
+<c:set var="nav" value="air"/>
+<c:set var="tab" value="routes"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
     <div class="head">
@@ -14,6 +15,7 @@
         <span class="count num">${fn:length(routes)} 条</span>
         <div class="actions"><a class="btn" href="${ctx}/routes/new">规划新航线</a></div>
     </div>
+    <%@ include file="../common/airtabs.jspf" %>
     <c:if test="${not empty msg}"><div class="flash"><c:out value="${msg}"/></div></c:if>
     <c:if test="${not empty error}"><div class="flash err"><c:out value="${error}"/></div></c:if>
 

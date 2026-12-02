@@ -2,6 +2,7 @@ package com.uav.service.impl;
 
 import com.uav.aop.Log;
 import com.uav.common.BizException;
+import com.uav.common.Checks;
 import com.uav.common.Geo;
 import com.uav.common.NotFoundException;
 import com.uav.dao.ZoneDao;
@@ -39,8 +40,9 @@ public class ZoneServiceImpl implements ZoneService {
     @Override
     @Log("保存禁飞区")
     public void save(NoFlyZone z) {
-        if (z.getCode() == null || z.getCode().isBlank() || z.getName() == null || z.getName().isBlank()) {
-            throw new BizException("编号和名称都要填写");
+        Checks.text(z.getName(), 32, "名称要填写，最多 32 个字");
+        if (z.getCode() == null || !z.getCode().matches("[A-Za-z0-9-]{1,8}")) {
+            throw new BizException("编号用 1 到 8 位字母、数字或短横线");
         }
         if (z.getCenterLng() == null || z.getCenterLat() == null || !Geo.onMap(z.getCenterLng(), z.getCenterLat())) {
             throw new BizException("圆心要在校园图范围内，在图上点一下即可");

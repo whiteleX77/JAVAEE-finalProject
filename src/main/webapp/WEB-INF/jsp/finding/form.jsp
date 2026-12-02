@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>${empty f.id ? '上报问题' : '修改巡检发现'} | 无人机巡检调度台</title>
+    <title>${empty f.id ? '上报问题' : '修改巡检发现'} | 校园无人机服务平台</title>
 </head>
 <body>
 <c:set var="nav" value="findings"/>

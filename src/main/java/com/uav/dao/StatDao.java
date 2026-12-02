@@ -22,4 +22,6 @@ public interface StatDao {
     List<Map<String, Object>> findingCategories(@Param("since") LocalDate since);
 
     List<Map<String, Object>> deptHours(@Param("since") LocalDate since);
+
+    List<Map<String, Object>> orders(@Param("since") LocalDate since);
 }

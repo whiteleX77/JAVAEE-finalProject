@@ -3,8 +3,10 @@ package com.uav.common;
 import com.uav.interceptor.LoginInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -36,6 +38,18 @@ public class GlobalExceptionHandler {
             MethodArgumentTypeMismatchException.class, BindException.class})
     public ModelAndView badRequest(HttpServletRequest req, HttpServletResponse resp) {
         return reply(req, resp, 400, "请求参数缺失或格式不对");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ModelAndView conflict(DataIntegrityViolationException e, HttpServletRequest req,
+                                 HttpServletResponse resp) {
+        log.log(Level.WARNING, req.getRequestURI(), e);
+        return reply(req, resp, 400, "有内容太长，或和已有数据冲突，请检查后重试");
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ModelAndView badMethod(HttpServletRequest req, HttpServletResponse resp) {
+        return reply(req, resp, 405, "这个地址不能直接打开，请从页面上的按钮操作");
     }
 
     @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})

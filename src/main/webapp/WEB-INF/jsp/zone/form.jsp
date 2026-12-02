@@ -3,10 +3,10 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>${empty zone.id ? '新增禁飞区' : '编辑禁飞区'} | 无人机巡检调度台</title>
+    <title>${empty zone.id ? '新增禁飞区' : '编辑禁飞区'} | 校园无人机服务平台</title>
 </head>
 <body>
-<c:set var="nav" value="zones"/>
+<c:set var="nav" value="air"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
     <a class="back" href="${ctx}/zones">返回禁飞区列表</a>

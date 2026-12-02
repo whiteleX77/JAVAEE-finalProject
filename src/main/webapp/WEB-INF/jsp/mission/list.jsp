@@ -3,22 +3,32 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>任务 | 无人机巡检调度台</title>
+    <title>任务 | 校园无人机服务平台</title>
 </head>
 <body>
 <c:set var="nav" value="missions"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
     <div class="head">
-        <h1>巡检任务</h1>
+        <h1>飞行任务</h1>
         <span class="count num">${page.total} 个</span>
-        <div class="actions"><a class="btn" href="${ctx}/missions/new">新建任务</a></div>
+        <div class="actions"><a class="btn" href="${ctx}/missions/new">新建巡检任务</a></div>
     </div>
 
     <form class="filters" method="get" action="${ctx}/missions">
         <label class="field">
-            <span>任务编号或航线</span>
+            <span>编号、航线或名称</span>
             <input type="text" name="kw" value="${fn:escapeXml(kw)}">
+        </label>
+        <label class="field">
+            <span>类型</span>
+            <select name="type">
+                <option value="">全部类型</option>
+                <option value="PATROL" ${type == 'PATROL' ? 'selected' : ''}>巡检</option>
+                <option value="DELIVERY" ${type == 'DELIVERY' ? 'selected' : ''}>配送</option>
+                <option value="VERIFY" ${type == 'VERIFY' ? 'selected' : ''}>核实</option>
+                <option value="SCOUT" ${type == 'SCOUT' ? 'selected' : ''}>气象侦察</option>
+            </select>
         </label>
         <label class="field">
             <span>状态</span>
@@ -48,14 +58,14 @@
 
     <div class="strips">
         <div class="strip mstrip cap">
-            <span class="band"></span><span>编号</span><span>航线与无人机</span><span>状态</span>
+            <span class="band"></span><span>编号</span><span>任务与无人机</span><span>状态</span>
             <span>计划与实际时间</span><span>里程</span><span>耗电</span><span></span>
         </div>
         <c:forEach items="${page.list}" var="m">
             <div class="strip mstrip st-${m.status}">
                 <span class="band"></span>
                 <span><a class="code" href="${ctx}/missions/${m.id}">${m.code}</a></span>
-                <span><c:out value="${m.routeName}"/>
+                <span><span class="type-tag ty-${m.type}">${m.typeName}</span><c:out value="${m.name}"/>
                     <span class="sub">${m.droneCode}，${m.modelName}，<c:out value="${m.userName}"/></span></span>
                 <span class="state">${m.statusName}</span>
                 <span class="num">
@@ -68,7 +78,10 @@
                 <span class="num">${empty m.distance ? '—' : m.distance.toString().concat(' m')}</span>
                 <span class="num">${empty m.batteryUsed ? '—' : m.batteryUsed.toString().concat('%')}</span>
                 <span class="ops">
-                    <c:if test="${m.status == 'PENDING'}">
+                    <c:if test="${m.status == 'PENDING' && m.type == 'DELIVERY'}">
+                        <a href="${ctx}/orders/${m.orderId}">服务单</a>
+                    </c:if>
+                    <c:if test="${m.status == 'PENDING' && m.type != 'DELIVERY'}">
                         <form method="post" action="${ctx}/missions/${m.id}/start"
                               onsubmit="return confirm('派发 ${m.code}？派发前会按当前风况做风扰评估。')">
                             <button class="link-btn" type="submit">派发</button>
@@ -95,6 +108,7 @@
                     <c:param name="kw" value="${kw}"/>
                     <c:param name="status" value="${status}"/>
                     <c:param name="droneId" value="${droneId}"/>
+                    <c:param name="type" value="${type}"/>
                     <c:param name="page" value="${n}"/>
                 </c:url>
                 <c:choose>

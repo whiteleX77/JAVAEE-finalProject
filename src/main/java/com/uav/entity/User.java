@@ -12,13 +12,36 @@ public class User {
     private String phone;
     private Boolean enabled;
     private Date createdAt;
+    private String dept;
+    private Integer placeId;
+    private String placeName;
 
     public boolean isAdmin() {
         return "ADMIN".equals(role);
     }
 
+    public boolean isStaff() {
+        return "ADMIN".equals(role) || "OPERATOR".equals(role);
+    }
+
+    public boolean isTeacher() {
+        return "TEACHER".equals(role);
+    }
+
     public String getRoleName() {
-        return isAdmin() ? "管理员" : "操作员";
+        return roleName(role);
+    }
+
+    public static String roleName(String role) {
+        if (role == null) {
+            return "";
+        }
+        return switch (role) {
+            case "ADMIN" -> "管理员";
+            case "OPERATOR" -> "值班员";
+            case "TEACHER" -> "教师";
+            default -> "学生";
+        };
     }
 
     public Integer getId() {
@@ -91,5 +114,29 @@ public class User {
 
     public void setCreatedAt(Date createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getDept() {
+        return dept;
+    }
+
+    public void setDept(String dept) {
+        this.dept = dept;
+    }
+
+    public Integer getPlaceId() {
+        return placeId;
+    }
+
+    public void setPlaceId(Integer placeId) {
+        this.placeId = placeId;
+    }
+
+    public String getPlaceName() {
+        return placeName;
+    }
+
+    public void setPlaceName(String placeName) {
+        this.placeName = placeName;
     }
 }

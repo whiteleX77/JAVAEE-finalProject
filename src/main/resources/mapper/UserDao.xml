@@ -3,35 +3,50 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.uav.dao.UserDao">
-    <sql id="cols">id, username, real_name, role, phone, enabled, created_at</sql>
+    <sql id="cols">
+        u.id, u.username, u.real_name, u.role, u.phone, u.dept, u.place_id, p.name place_name, u.enabled,
+        u.created_at
+    </sql>
 
     <select id="findByUsername" resultType="User">
-        SELECT * FROM sys_user WHERE username = #{username}
+        SELECT u.*, p.name place_name FROM sys_user u LEFT JOIN place p ON u.place_id = p.id
+        WHERE u.username = #{username}
     </select>
 
     <select id="get" resultType="User">
-        SELECT <include refid="cols"/> FROM sys_user WHERE id = #{id}
+        SELECT <include refid="cols"/> FROM sys_user u LEFT JOIN place p ON u.place_id = p.id WHERE u.id = #{id}
     </select>
 
     <select id="find" resultType="User">
-        SELECT <include refid="cols"/> FROM sys_user
+        SELECT <include refid="cols"/> FROM sys_user u LEFT JOIN place p ON u.place_id = p.id
         <where>
             <if test="kw != null and kw != ''">
-                AND (username LIKE CONCAT('%', #{kw}, '%') OR real_name LIKE CONCAT('%', #{kw}, '%'))
+                AND (u.username LIKE CONCAT('%', #{kw}, '%') OR u.real_name LIKE CONCAT('%', #{kw}, '%'))
             </if>
-            <if test="role != null and role != ''">AND role = #{role}</if>
-            <if test="enabled != null">AND enabled = #{enabled}</if>
+            <if test="role != null and role != ''">AND u.role = #{role}</if>
+            <if test="enabled != null">AND u.enabled = #{enabled}</if>
         </where>
-        ORDER BY enabled DESC, role, id
+        ORDER BY u.enabled DESC, FIELD(u.role, 'ADMIN', 'OPERATOR', 'TEACHER', 'STUDENT'), u.id
+    </select>
+
+    <select id="staff" resultType="User">
+        SELECT <include refid="cols"/> FROM sys_user u LEFT JOIN place p ON u.place_id = p.id
+        WHERE u.enabled = 1 AND u.role = 'OPERATOR' AND u.dept = #{dept}
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO sys_user (username, password, salt, real_name, role, phone)
-        VALUES (#{username}, #{password}, #{salt}, #{realName}, #{role}, #{phone})
+        INSERT INTO sys_user (username, password, salt, real_name, role, phone, dept, place_id)
+        VALUES (#{username}, #{password}, #{salt}, #{realName}, #{role}, #{phone}, #{dept}, #{placeId})
     </insert>
 
     <update id="update">
-        UPDATE sys_user SET real_name = #{realName}, role = #{role}, phone = #{phone} WHERE id = #{id}
+        UPDATE sys_user SET real_name = #{realName}, role = #{role}, phone = #{phone}, dept = #{dept},
+                            place_id = #{placeId}
+        WHERE id = #{id}
+    </update>
+
+    <update id="setPlace">
+        UPDATE sys_user SET place_id = #{placeId} WHERE id = #{id}
     </update>
 
     <update id="setPassword">

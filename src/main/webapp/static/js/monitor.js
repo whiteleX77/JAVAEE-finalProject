@@ -42,15 +42,15 @@
         $('barb').innerHTML = BARB.svg(w.windSpeed, w.windDir, 72);
     }
 
-    function drawRoutes(routes) {
-        var key = Object.keys(routes).sort().join(',');
+    function drawRoutes(list) {
+        var key = list.map(function (f) { return f.missionId; }).sort().join(',');
         if (key === routesDrawn) {
             return;
         }
         routesDrawn = key;
-        $('routes').innerHTML = Object.keys(routes).map(function (id) {
-            return '<polyline class="route-casing" points="' + routes[id] + '"/>'
-                + '<polyline class="route-line" points="' + routes[id] + '"/>';
+        $('routes').innerHTML = list.map(function (f) {
+            return '<polyline class="route-casing" points="' + f.points + '"/>'
+                + '<polyline class="route-line" points="' + f.points + '"/>';
         }).join('');
     }
 
@@ -66,7 +66,7 @@
                 t.shift();
             }
             trail.push('<polyline class="trail" points="' + t.join(' ') + '"/>');
-            craft.push('<g class="craft' + (f.phase === '返航中' ? ' back' : '') + '" transform="translate(' + f.x + ' ' + f.y + ')">'
+            craft.push('<g class="craft' + (f.phase === '返航中' ? ' ret' : '') + '" transform="translate(' + f.x + ' ' + f.y + ')">'
                 + '<circle r="17"/><path d="M0,-15 L9,10 L0,5 L-9,10 Z" transform="rotate(' + f.heading + ')"/>'
                 + '<text y="40" text-anchor="middle">' + esc(f.droneCode) + '</text></g>');
         });
@@ -84,11 +84,12 @@
 
     function card(f) {
         var lvl = f.battery < 20 ? 'crit' : f.battery < 30 ? 'low' : '';
-        var state = f.phase === '通信中断' ? ' lost' : f.phase === '返航中' ? ' back' : '';
+        var state = f.phase === '通信中断' ? ' lost' : f.phase === '返航中' ? ' ret' : '';
         return '<div class="fl' + state + '"><div class="fl-top"><strong class="num">' + esc(f.droneCode) + '</strong>'
             + (f.device ? '<span class="tag-dev">真机</span>' : '')
             + '<span class="phase">' + f.phase + '</span></div>'
-            + '<div class="fl-route"><span class="num">' + esc(f.code) + '</span>' + esc(f.routeName) + '</div>'
+            + '<div class="fl-route"><span class="num">' + esc(f.code) + '</span><span class="type-tag ty-' + f.type + '">'
+            + esc(f.typeName) + '</span>' + esc(f.name) + '</div>'
             + '<div class="bat ' + lvl + '"><i style="width:' + Math.max(0, f.battery) + '%"></i></div>'
             + '<dl class="fl-nums num">' + cell('电量', Math.round(f.battery) + '%', lvl === 'crit')
             + cell('高度', f.alt + ' m') + cell('地速', f.speed + ' m/s')
@@ -125,7 +126,7 @@
         var sel = $('target');
         var keep = sel.value;
         sel.innerHTML = list.length ? list.map(function (f) {
-            return '<option value="' + f.missionId + '">' + esc(f.droneCode + '，' + f.code + '，' + f.routeName) + '</option>';
+            return '<option value="' + f.missionId + '">' + esc(f.droneCode + '，' + f.code + '，' + f.name) + '</option>';
         }).join('') : '<option value="">没有在飞的架次</option>';
         if (keep && list.some(function (f) { return String(f.missionId) === keep; })) {
             sel.value = keep;
@@ -137,9 +138,12 @@
         today = d.time.slice(0, 10);
         $('date').textContent = today;
         drawWeather(d.weather);
-        drawRoutes(d.routes);
+        drawRoutes(d.flights);
         drawFlights(d.flights);
         drawAlerts(d.alerts, d.openAlerts);
+        $('nqueue').textContent = d.queued;
+        $('nreport').textContent = d.reports;
+        $('nreport').classList.toggle('hot', d.reports > 0);
         drawTargets(d.flights);
     }
 
@@ -177,7 +181,8 @@
                 .then(function (r) { return r.json(); })
                 .then(function (res) {
                     $('faultMsg').textContent = res.code === 0 ? b.textContent + '：已下达' : res.msg;
-                });
+                })
+                .catch(function () { $('faultMsg').textContent = '没有连上服务器，请重试'; });
         });
     });
 

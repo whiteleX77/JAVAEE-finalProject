@@ -3,6 +3,7 @@ package com.uav.service;
 import com.uav.common.BizException;
 import com.uav.common.Geo;
 import com.uav.entity.Finding;
+import com.uav.entity.User;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +42,13 @@ class FindingServiceTest {
         return f;
     }
 
+    private static User staff(String dept) {
+        User u = new User();
+        u.setRole("OPERATOR");
+        u.setDept(dept);
+        return u;
+    }
+
     private int report() {
         Finding f = draft(mission("DONE"));
         findings.report(f, null, 2);
@@ -66,24 +74,35 @@ class FindingServiceTest {
     void fullFlow() {
         int id = report();
         assertEquals("NEW", findings.get(id).getStatus());
-        findings.move(id, "start", null);
-        assertThrows(BizException.class, () -> findings.move(id, "done", " "));
-        findings.move(id, "done", "已疏通排水沟");
+        findings.move(id, "start", null, staff("后勤处"));
+        assertThrows(BizException.class, () -> findings.move(id, "done", " ", staff("后勤处")));
+        findings.move(id, "done", "已疏通排水沟", staff("后勤处"));
         Finding done = findings.get(id);
         assertEquals("DONE", done.getStatus());
         assertNotNull(done.getHandledAt());
-        findings.move(id, "check", null);
+        findings.move(id, "check", null, staff("后勤处"));
         assertEquals("CHECKED", findings.get(id).getStatus());
-        assertThrows(BizException.class, () -> findings.move(id, "check", null));
+        assertThrows(BizException.class, () -> findings.move(id, "check", null, staff("后勤处")));
+    }
+
+    @Test
+    @DisplayName("别的部门不能处理后勤处的问题，管理员可以")
+    void onlyOwnDept() {
+        int id = report();
+        assertThrows(BizException.class, () -> findings.move(id, "start", null, staff("保卫处")));
+        User admin = new User();
+        admin.setRole("ADMIN");
+        findings.move(id, "start", null, admin);
+        assertEquals("DOING", findings.get(id).getStatus());
     }
 
     @Test
     @DisplayName("退回后回到处理中，处理完成时间清空")
     void rejectClearsHandledTime() {
         int id = report();
-        findings.move(id, "start", null);
-        findings.move(id, "done", "已清理");
-        findings.move(id, "reject", "照片里还有积水");
+        findings.move(id, "start", null, staff("后勤处"));
+        findings.move(id, "done", "已清理", staff("后勤处"));
+        findings.move(id, "reject", "照片里还有积水", staff("后勤处"));
         Finding f = findings.get(id);
         assertEquals("DOING", f.getStatus());
         assertNull(f.getHandledAt());
@@ -94,7 +113,7 @@ class FindingServiceTest {
     @DisplayName("开始处理后不能再修改或删除")
     void onlyNewEditable() {
         int id = report();
-        findings.move(id, "start", null);
+        findings.move(id, "start", null, staff("后勤处"));
         Finding f = findings.get(id);
         f.setDescription("改一下描述");
         assertThrows(BizException.class, () -> findings.update(f, null));

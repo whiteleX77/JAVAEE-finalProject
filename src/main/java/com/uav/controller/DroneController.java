@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/drones")
 public class DroneController {
@@ -43,6 +45,7 @@ public class DroneController {
     public String create(Model model) {
         Drone d = new Drone();
         d.setStatus("IDLE");
+        d.setDuties("PATROL");
         d.setBatteryCycles(0);
         return form(d, model);
     }
@@ -56,7 +59,9 @@ public class DroneController {
     @Admin
     @PostMapping("/save")
     public String save(@ModelAttribute Drone drone, @RequestParam(value = "file", required = false) MultipartFile file,
-                       Model model, RedirectAttributes ra) {
+                       @RequestParam(value = "duty", required = false) List<String> duty, Model model,
+                       RedirectAttributes ra) {
+        drone.setDuties(duty == null ? null : String.join(",", duty));
         try {
             service.save(drone, file);
         } catch (BizException e) {

@@ -33,7 +33,7 @@ public class FileServiceImpl implements FileService {
             Files.createDirectories(folder);
             file.transferTo(folder.resolve(saved));
         } catch (IOException e) {
-            throw new BizException("图片保存失败：" + e.getMessage());
+            throw new BizException("图片保存失败，请重试");
         }
         return "/upload/" + saved;
     }

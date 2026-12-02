@@ -22,9 +22,22 @@ public class Drone {
     private String remark;
     private Date createdAt;
     private DroneModel model;
+    private String duties;
 
     public boolean isDevice() {
         return "DEVICE".equals(link);
+    }
+
+    public boolean can(String duty) {
+        return duties != null && ("," + duties + ",").contains("," + duty + ",");
+    }
+
+    public String getDutiesName() {
+        if (duties == null) {
+            return "";
+        }
+        return duties.replace("PATROL", "巡检").replace("DELIVERY", "配送").replace("SCOUT", "气象侦察")
+                .replace(",", "、");
     }
 
     public String getStatusName() {
@@ -33,6 +46,7 @@ public class Drone {
         }
         return switch (status) {
             case "IDLE" -> "空闲";
+            case "RESERVED" -> "已派单";
             case "FLYING" -> "执行中";
             case "MAINTAIN" -> "维护";
             case "RETIRED" -> "退役";
@@ -173,5 +187,13 @@ public class Drone {
 
     public void setModel(DroneModel model) {
         this.model = model;
+    }
+
+    public String getDuties() {
+        return duties;
+    }
+
+    public void setDuties(String duties) {
+        this.duties = duties;
     }
 }

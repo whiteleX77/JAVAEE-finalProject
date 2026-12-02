@@ -4,19 +4,20 @@ import com.uav.common.BizException;
 import com.uav.common.Geo;
 import com.uav.dao.AlertDao;
 import com.uav.dao.DroneDao;
+import com.uav.dao.EventDao;
 import com.uav.dao.MissionDao;
-import com.uav.dao.RouteDao;
 import com.uav.dao.TelemetryDao;
 import com.uav.dao.WeatherDao;
 import com.uav.dao.ZoneDao;
 import com.uav.entity.Alert;
-import com.uav.entity.Drone;
+import com.uav.entity.FlightEvent;
 import com.uav.entity.Mission;
 import com.uav.entity.NoFlyZone;
-import com.uav.entity.Route;
 import com.uav.entity.Telemetry;
-import com.uav.entity.Weather;
+import com.uav.service.FindingService;
 import com.uav.service.MissionService;
+import com.uav.service.OrderService;
+import com.uav.service.WeatherService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -43,8 +44,6 @@ public class FlightSimulator {
     @Autowired
     private MissionDao missionDao;
     @Autowired
-    private RouteDao routeDao;
-    @Autowired
     private DroneDao droneDao;
     @Autowired
     private WeatherDao weatherDao;
@@ -55,8 +54,21 @@ public class FlightSimulator {
     @Autowired
     private AlertDao alertDao;
     @Autowired
+    private EventDao eventDao;
+    @Autowired
+    private WindField windField;
+    @Autowired
     @Lazy
     private MissionService missions;
+    @Autowired
+    @Lazy
+    private OrderService orders;
+    @Autowired
+    @Lazy
+    private FindingService findings;
+    @Autowired
+    @Lazy
+    private WeatherService weather;
     @Value("${sim.speed}")
     private int speed;
 
@@ -66,16 +78,21 @@ public class FlightSimulator {
                 zones = zoneDao.enabled();
             }
             sync();
-            long now = System.currentTimeMillis();
-            for (Flight f : flights.values()) {
+        } catch (Exception e) {
+            log.log(Level.WARNING, "读取在飞任务出错", e);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        for (Flight f : flights.values()) {
+            try {
                 if (f.device) {
                     watch(f, now);
                 } else {
                     advance(f);
                 }
+            } catch (Exception e) {
+                log.log(Level.WARNING, f.code + " 飞行模拟出错", e);
             }
-        } catch (Exception e) {
-            log.log(Level.WARNING, "飞行模拟出错", e);
         }
     }
 
@@ -105,14 +122,13 @@ public class FlightSimulator {
         synchronized (f) {
             lost = f.device && f.silent(System.currentTimeMillis());
             if (lost) {
-                f.returning = true;
-                f.reason = "通信中断，人工结束任务";
-                f.done = true;
+                f.cancel("通信中断，人工结束任务");
             } else {
                 f.recall(why);
             }
         }
         if (lost) {
+            save(f, null);
             finish(f);
         }
     }
@@ -121,7 +137,6 @@ public class FlightSimulator {
         Flight f = find(missionId);
         boolean land = Boolean.TRUE.equals(r.landed());
         Telemetry t;
-        List<Alert> raised;
         DeviceReply reply;
         synchronized (f) {
             if (!f.device) {
@@ -135,12 +150,10 @@ public class FlightSimulator {
                 f.land();
             }
             t = f.sample(0);
-            raised = drain(f);
             String command = land ? "LANDED" : f.returning ? "RETURN" : "CONTINUE";
             reply = new DeviceReply(f.missionId, f.code, command, f.returning ? f.reason : null);
         }
-        telemetryDao.insert(t);
-        raised.forEach(alertDao::insert);
+        save(f, t);
         if (land) {
             finish(f);
         }
@@ -157,6 +170,12 @@ public class FlightSimulator {
                 case "battery" -> f.battery = Math.max(5, f.battery - 35);
                 case "gust" -> f.push(6 * Math.signum(f.rnd.nextGaussian()), 15);
                 case "drift" -> drift(f);
+                case "crowd" -> {
+                    if (!"DELIVERY".equals(f.type)) {
+                        throw new BizException(f.code + " 不是配送任务，没有投放点");
+                    }
+                    f.crowded = true;
+                }
                 default -> throw new BizException("未知的故障类型：" + type);
             }
         }
@@ -177,7 +196,7 @@ public class FlightSimulator {
             return;
         }
         double side = f.side(Geo.x(near.getCenterLng()), Geo.y(near.getCenterLat()));
-        f.push(Math.signum(side) * RiskEvaluator.GAIN * (Math.max(best, 0) + 15), 40);
+        f.push(Math.signum(side) * Flight.GAIN * (Math.max(best, 0) + 15), 40);
     }
 
     private Flight find(int missionId) {
@@ -193,46 +212,71 @@ public class FlightSimulator {
     }
 
     private Flight launch(Mission m) {
-        Route r = routeDao.get(m.getRouteId());
-        Drone d = droneDao.get(m.getDroneId());
-        Weather w = m.getWeatherId() == null ? weatherDao.latest() : weatherDao.get(m.getWeatherId());
-        return new Flight(m, r, d, w, FlightPath.of(r, d));
+        return new Flight(m, droneDao.get(m.getDroneId()), weatherDao.get(m.getWeatherId()), Plan.parse(m.getPath()));
     }
 
     private void advance(Flight f) {
-        List<Alert> raised;
         Telemetry t;
         synchronized (f) {
             for (int i = 0; i < speed && !f.done; i++) {
                 f.step(zones);
+                if ("SCOUT".equals(f.type)) {
+                    f.sense(windField.sample(f.x, f.alt, f.rnd));
+                }
             }
-            raised = drain(f);
             t = f.sample(f.rnd.nextGaussian() * 0.3);
         }
-        telemetryDao.insert(t);
-        raised.forEach(alertDao::insert);
+        for (String s : save(f, t)) {
+            try {
+                switch (s) {
+                    case "ARRIVED" -> findings.arrived(f.missionId);
+                    case "DELIVERED" -> orders.delivered(f.missionId);
+                    default -> orders.undelivered(f.missionId);
+                }
+            } catch (Exception e) {
+                log.log(Level.WARNING, "飞行事件处理出错", e);
+            }
+        }
         if (f.done) {
             finish(f);
         }
     }
 
     private void watch(Flight f, long now) {
-        List<Alert> raised;
         synchronized (f) {
             f.watch(now);
-            raised = drain(f);
         }
-        raised.forEach(alertDao::insert);
+        save(f, null);
     }
 
-    private List<Alert> drain(Flight f) {
-        List<Alert> raised = new ArrayList<>(f.events);
-        f.events.clear();
-        return raised;
+    private List<String> save(Flight f, Telemetry t) {
+        List<Alert> raised;
+        List<FlightEvent> marks;
+        List<String> signals;
+        synchronized (f) {
+            raised = take(f.events);
+            marks = take(f.marks);
+            signals = take(f.signals);
+        }
+        if (t != null) {
+            telemetryDao.insert(t);
+        }
+        raised.forEach(alertDao::insert);
+        marks.forEach(eventDao::insert);
+        return signals;
+    }
+
+    private static <T> List<T> take(List<T> list) {
+        List<T> out = new ArrayList<>(list);
+        list.clear();
+        return out;
     }
 
     private synchronized void finish(Flight f) {
         try {
+            if ("SCOUT".equals(f.type) && !f.returning) {
+                weather.scouted(f.missionId, f.winds);
+            }
             missions.finish(f.missionId, f.returning ? "ABORTED" : "DONE", (int) Math.round(f.distance),
                     (int) Math.round(f.start - Math.max(0, f.battery)), (int) Math.ceil(f.seconds / 60.0), f.reason);
         } finally {

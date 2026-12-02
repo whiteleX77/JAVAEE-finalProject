@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.RatingDao">
+    <sql id="from">
+        FROM rating r
+                 JOIN sys_user u ON r.user_id = u.id
+                 LEFT JOIN service_order o ON r.order_id = o.id
+                 LEFT JOIN finding f ON r.finding_id = f.id
+    </sql>
+
+    <select id="find" resultType="Rating">
+        SELECT r.*, u.real_name user_name, u.role user_role,
+               IF(r.order_id IS NULL, '上报', '配送') kind,
+               IF(r.order_id IS NULL, CONCAT(f.category, '：', f.description), CONCAT(o.code, ' ', o.item)) subject,
+               COALESCE(o.dept, f.dept) dept
+        <include refid="from"/>
+        <where>
+            <if test="kind == '配送'">AND r.order_id IS NOT NULL</if>
+            <if test="kind == '上报'">AND r.finding_id IS NOT NULL</if>
+            <if test="stars != null">AND r.stars = #{stars}</if>
+            <if test="dept != null and dept != ''">AND COALESCE(o.dept, f.dept) = #{dept}</if>
+            <if test="userId != null">AND r.user_id = #{userId}</if>
+        </where>
+        ORDER BY r.id DESC
+    </select>
+
+    <select id="summary" resultType="map">
+        SELECT COALESCE(o.dept, f.dept) dept, COUNT(*) n, ROUND(AVG(r.stars), 1) avg,
+               SUM(r.stars &lt;= 2) low
+        <include refid="from"/>
+        GROUP BY COALESCE(o.dept, f.dept)
+        ORDER BY n DESC
+    </select>
+
+    <select id="countFor" resultType="int">
+        SELECT COUNT(*) FROM rating
+        WHERE <choose><when test="orderId != null">order_id = #{orderId}</when>
+                      <otherwise>finding_id = #{findingId}</otherwise></choose>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO rating (user_id, order_id, finding_id, stars, comment)
+        VALUES (#{userId}, #{orderId}, #{findingId}, #{stars}, #{comment})
+    </insert>
+</mapper>

@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>告警 | 无人机巡检调度台</title>
+    <title>告警 | 校园无人机服务平台</title>
 </head>
 <body>
 <c:set var="nav" value="alerts"/>

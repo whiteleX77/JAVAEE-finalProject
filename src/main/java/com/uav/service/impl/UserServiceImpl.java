@@ -4,9 +4,13 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.uav.aop.Log;
 import com.uav.common.BizException;
+import com.uav.common.Checks;
 import com.uav.common.NotFoundException;
+import com.uav.dao.PlaceDao;
 import com.uav.dao.UserDao;
+import com.uav.entity.Place;
 import com.uav.entity.User;
+import com.uav.service.PlaceService;
 import com.uav.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,11 +23,13 @@ import java.util.Set;
 
 @Service
 public class UserServiceImpl implements UserService {
-    private static final Set<String> ROLES = Set.of("ADMIN", "OPERATOR");
+    private static final Set<String> ROLES = Set.of("ADMIN", "OPERATOR", "TEACHER", "STUDENT");
     private final SecureRandom rnd = new SecureRandom();
 
     @Autowired
     private UserDao dao;
+    @Autowired
+    private PlaceDao placeDao;
 
     @Override
     @Log("登录")
@@ -65,18 +71,24 @@ public class UserServiceImpl implements UserService {
     @Log("保存用户")
     @Transactional
     public void save(User u, String password, int me) {
-        if (blank(u.getRealName()) || u.getRealName().length() > 32) {
-            throw new BizException("姓名要填，最多 32 个字");
+        Checks.text(u.getRealName(), 32, "姓名要填，最多 32 个字");
+        Checks.oneOf(ROLES, u.getRole(), "请选择角色");
+        if ("OPERATOR".equals(u.getRole())) {
+            Checks.oneOf(DEPTS, u.getDept(), "值班员要选所属部门");
+        } else {
+            u.setDept(null);
         }
-        if (!ROLES.contains(u.getRole())) {
-            throw new BizException("角色只能是管理员或操作员");
+        if ("TEACHER".equals(u.getRole()) || "STUDENT".equals(u.getRole())) {
+            checkPlace(u.getRole(), u.getPlaceId());
+        } else {
+            u.setPlaceId(null);
         }
-        if (blank(u.getPhone())) {
+        if (Checks.blank(u.getPhone())) {
             u.setPhone(null);
         } else if (!u.getPhone().matches("1\\d{10}")) {
             throw new BizException("手机号是 1 开头的 11 位数字");
         }
-        if (!blank(password) && password.length() < 6) {
+        if (!Checks.blank(password) && password.length() < 6) {
             throw new BizException("密码至少 6 位");
         }
         if (u.getId() == null) {
@@ -114,11 +126,30 @@ public class UserServiceImpl implements UserService {
         setPassword(id, now);
     }
 
+    @Override
+    @Log("修改默认送达地点")
+    public void setPlace(int id, Integer placeId) {
+        User u = get(id);
+        checkPlace(u.getRole(), placeId);
+        dao.setPlace(id, placeId);
+    }
+
+    private void checkPlace(String role, Integer placeId) {
+        if (placeId == null) {
+            return;
+        }
+        Place p = placeDao.get(placeId);
+        if (p == null || !PlaceService.targetTypes(role).contains(p.getType())) {
+            throw new BizException(("TEACHER".equals(role) ? "教师" : "学生") + "的默认送达地点只能选"
+                    + String.join("、", PlaceService.targetTypes(role)));
+        }
+    }
+
     private void create(User u, String password) {
         if (u.getUsername() == null || !u.getUsername().matches("[A-Za-z0-9_]{3,32}")) {
             throw new BizException("账号用 3 到 32 位字母、数字或下划线");
         }
-        if (blank(password)) {
+        if (Checks.blank(password)) {
             throw new BizException("新账号要设置初始密码");
         }
         if (dao.countByUsername(u.getUsername()) > 0) {
@@ -140,7 +171,7 @@ public class UserServiceImpl implements UserService {
             }
         }
         dao.update(u);
-        if (!blank(password)) {
+        if (!Checks.blank(password)) {
             setPassword(u.getId(), password);
         }
     }
@@ -157,10 +188,6 @@ public class UserServiceImpl implements UserService {
             sb.append(abc.charAt(rnd.nextInt(abc.length())));
         }
         return sb.toString();
-    }
-
-    private static boolean blank(String s) {
-        return s == null || s.isBlank();
     }
 
     static String md5(String s) {

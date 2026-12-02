@@ -90,6 +90,27 @@ class WebLayerTest {
     }
 
     @Test
+    @DisplayName("学生登录后进师生端，打不开管理端页面，值班员打不开师生端")
+    void portalsSeparated() throws Exception {
+        mvc.perform(get("/").session(as(10))).andExpect(redirectedUrl("/me"));
+        mvc.perform(get("/me").session(as(10))).andExpect(status().isOk());
+        for (String path : new String[]{"/monitor", "/orders", "/findings", "/missions", "/api/monitor"}) {
+            mvc.perform(get(path).session(as(10))).andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/me").session(as(2))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("直接打开只能提交的地址返回 405，缺少必填项时回到表单并提示")
+    void badRequests() throws Exception {
+        mvc.perform(get("/missions/1/start").session(as(5))).andExpect(status().isMethodNotAllowed());
+        MvcResult r = mvc.perform(post("/users/save").session(as(5)).param("username", "op99").param("realName", "张三")
+                .param("role", "OPERATOR").param("pwd", "123456")).andExpect(status().isOk()).andReturn();
+        assertEquals("user/form", r.getModelAndView().getViewName());
+        assertEquals("值班员要选所属部门", r.getModelAndView().getModel().get("error"));
+    }
+
+    @Test
     @DisplayName("账号被停用后，已登录的会话也会被踢回登录页")
     void disabledUserKicked() throws Exception {
         new JdbcTemplate(dataSource).update("UPDATE sys_user SET enabled = 0 WHERE id = 4");

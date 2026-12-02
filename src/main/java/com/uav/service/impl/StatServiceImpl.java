@@ -39,6 +39,7 @@ public class StatServiceImpl implements StatService {
         s.put("turbulence", turbulence(since));
         s.put("findings", dao.findingCategories(since));
         s.put("depts", dao.deptHours(since));
+        s.put("orders", dao.orders(since));
         return s;
     }
 

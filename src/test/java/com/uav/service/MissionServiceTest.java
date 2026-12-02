@@ -51,8 +51,8 @@ class MissionServiceTest {
     @DisplayName("派给维护中的无人机时整个派发事务回滚，任务仍是待执行")
     void dispatchRollsBack() {
         Mission m = plan(3, 2);
-        BizException e = assertThrows(BizException.class, () -> missions.start(m.getId()));
-        assertTrue(e.getMessage().contains("UAV-02 当前不是空闲状态"));
+        BizException e = assertThrows(BizException.class, () -> missions.start(m.getId(), 1));
+        assertEquals("UAV-02 现在是“维护”状态，不能派发", e.getMessage());
         Mission after = missions.get(m.getId());
         assertEquals("PENDING", after.getStatus());
         assertNull(after.getStartTime());
@@ -65,7 +65,7 @@ class MissionServiceTest {
     @DisplayName("派发成功后任务转为执行中，无人机被占用")
     void dispatchOccupiesDrone() {
         Mission m = plan(2, 3);
-        missions.start(m.getId());
+        missions.start(m.getId(), 1);
         assertEquals("FLYING", missions.get(m.getId()).getStatus());
         assertEquals("FLYING", drones.get(3).getStatus());
     }

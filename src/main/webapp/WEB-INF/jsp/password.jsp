@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="common/head.jspf" %>
-    <title>修改密码 | 无人机巡检调度台</title>
+    <title>修改密码 | 校园无人机服务平台</title>
 </head>
 <body>
 <c:set var="nav" value="password"/>

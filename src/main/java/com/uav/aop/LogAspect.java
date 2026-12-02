@@ -39,17 +39,20 @@ public class LogAspect {
             User user = session == null ? null : (User) session.getAttribute("user");
             OpLog o = new OpLog();
             o.setUserId(user == null ? null : user.getId());
-            o.setUsername(user == null ? req.getParameter("username") : user.getUsername());
+            o.setUsername(cut(user == null ? req.getParameter("username") : user.getUsername(), 32));
             o.setAction(log.value());
-            o.setUri(req.getMethod() + " " + req.getRequestURI());
+            o.setUri(cut(req.getMethod() + " " + req.getRequestURI(), 128));
             o.setIp(req.getRemoteAddr());
             o.setCostMs((int) (System.currentTimeMillis() - start));
             o.setOk(error == null);
             if (error != null) {
-                String m = String.valueOf(error.getMessage());
-                o.setError(m.length() > 250 ? m.substring(0, 250) : m);
+                o.setError(cut(String.valueOf(error.getMessage()), 255));
             }
             dao.insert(o);
         }
+    }
+
+    private static String cut(String s, int max) {
+        return s == null || s.length() <= max ? s : s.substring(0, max);
     }
 }

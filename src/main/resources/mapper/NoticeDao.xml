@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.NoticeDao">
+    <select id="mine" resultType="Notice">
+        SELECT * FROM notice WHERE user_id = #{userId} ORDER BY id DESC LIMIT 50
+    </select>
+
+    <select id="unread" resultType="int">
+        SELECT COUNT(*) FROM notice WHERE user_id = #{userId} AND is_read = 0
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notice (user_id, text, link) VALUES (#{userId}, #{text}, #{link})
+    </insert>
+
+    <update id="read">
+        UPDATE notice SET is_read = 1 WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <update id="readAll">
+        UPDATE notice SET is_read = 1 WHERE user_id = #{userId} AND is_read = 0
+    </update>
+</mapper>

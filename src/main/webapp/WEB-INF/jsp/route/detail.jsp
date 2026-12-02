@@ -3,10 +3,10 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title><c:out value="${route.name}"/> | 无人机巡检调度台</title>
+    <title><c:out value="${route.name}"/> | 校园无人机服务平台</title>
 </head>
 <body>
-<c:set var="nav" value="routes"/>
+<c:set var="nav" value="air"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
     <a class="back" href="${ctx}/routes">返回航线列表</a>

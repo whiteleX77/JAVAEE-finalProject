@@ -4,6 +4,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.uav.aop.Log;
 import com.uav.common.BizException;
+import com.uav.common.Checks;
 import com.uav.dao.AlertDao;
 import com.uav.entity.Alert;
 import com.uav.service.AlertService;
@@ -41,9 +42,7 @@ public class AlertServiceImpl implements AlertService {
     @Override
     @Log("处理告警")
     public void close(int id, int userId, String note) {
-        if (note == null || note.isBlank()) {
-            throw new BizException("请写一句处理说明");
-        }
+        Checks.text(note, 255, "请写一句处理说明，最多 255 个字");
         if (dao.close(id, userId, note.trim()) == 0) {
             throw new BizException("这条告警已经处理过了");
         }

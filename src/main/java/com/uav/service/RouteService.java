@@ -1,12 +1,12 @@
 package com.uav.service;
 
-import com.uav.entity.NoFlyZone;
 import com.uav.entity.Route;
-import com.uav.entity.Waypoint;
 
 import java.util.List;
 
 public interface RouteService {
+    List<String> PURPOSES = List.of("安防巡逻", "设施巡检", "水域巡查", "活动保障", "气象侦察");
+
     List<Route> find(String kw, String purpose);
 
     List<Route> all();
@@ -16,6 +16,4 @@ public interface RouteService {
     void save(Route r, String points, int userId);
 
     void delete(int id);
-
-    List<String> crossings(List<Waypoint> points, List<NoFlyZone> zones);
 }

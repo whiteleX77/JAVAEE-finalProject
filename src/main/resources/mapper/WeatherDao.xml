@@ -9,7 +9,26 @@
 
     <select id="latest" resultType="Weather">
         <include refid="cols"/>
+        WHERE w.zone IS NULL
         ORDER BY w.recorded_at DESC, w.id DESC LIMIT 1
+    </select>
+
+    <select id="latestIn" resultType="Weather">
+        <include refid="cols"/>
+        WHERE w.zone = #{zone} OR w.zone IS NULL
+        ORDER BY w.recorded_at DESC, w.id DESC LIMIT 1
+    </select>
+
+    <select id="last" resultType="Weather">
+        <include refid="cols"/>
+        WHERE w.source = #{source} AND w.zone IS NULL
+        ORDER BY w.recorded_at DESC, w.id DESC LIMIT 1
+    </select>
+
+    <select id="byMission" resultType="Weather">
+        <include refid="cols"/>
+        WHERE w.mission_id = #{missionId}
+        ORDER BY FIELD(w.zone, 'WEST', 'CENTER', 'EAST'), w.id
     </select>
 
     <select id="get" resultType="Weather">
@@ -20,15 +39,15 @@
     <select id="find" resultType="Weather">
         <include refid="cols"/>
         <where>
-            <if test="turbulence != null and turbulence != ''">
-                w.turbulence = #{turbulence}
-            </if>
+            <if test="turbulence != null and turbulence != ''">AND w.turbulence = #{turbulence}</if>
+            <if test="source != null and source != ''">AND w.source = #{source}</if>
         </where>
         ORDER BY w.recorded_at DESC, w.id DESC
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO weather (wind_speed, wind_dir, turbulence, user_id)
-        VALUES (#{windSpeed}, #{windDir}, #{turbulence}, #{userId})
+        INSERT INTO weather (wind_speed, wind_dir, turbulence, zone, source, mission_id, user_id)
+        VALUES (#{windSpeed}, #{windDir}, #{turbulence}, #{zone}, COALESCE(#{source}, 'MANUAL'), #{missionId},
+                #{userId})
     </insert>
 </mapper>

@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="common/head.jspf" %>
-    <title>登录 | 校园无人机巡检调度与实时监控平台</title>
+    <title>登录 | 校园无人机服务平台</title>
 </head>
 <body>
 <main class="login">
@@ -29,7 +29,7 @@
         <div class="signin-box">
             <img class="logo" src="${ctx}/static/img/logo.svg?v=${applicationScope.ver}" alt="" width="56" height="56">
             <div class="site">广州应用科技学院 肇庆校区</div>
-            <h1>校园无人机巡检<br>调度与实时监控平台</h1>
+            <h1>校园无人机服务平台</h1>
             <form method="post" action="${ctx}/login">
                 <c:if test="${not empty error}">
                     <div class="flash err"><c:out value="${error}"/></div>
@@ -45,6 +45,7 @@
                 </label>
                 <button class="btn" type="submit">登录</button>
             </form>
+            <p class="muted sign-note">师生登录后可以申请配送、上报问题。值班员和管理员登录后进入调度台。</p>
         </div>
     </section>
 </main>

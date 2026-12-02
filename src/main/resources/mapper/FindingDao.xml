@@ -4,12 +4,17 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.uav.dao.FindingDao">
     <sql id="cols">
-        SELECT f.*, m.code mission_code, r.name route_name, d.code drone_code, u.real_name reporter_name
+        SELECT f.*, m.code mission_code, r.name route_name, d.code drone_code, u.real_name reporter_name,
+               u.role reporter_role, u.phone reporter_phone, vm.code verify_code, vm.status verify_status,
+               vd.code verify_drone, s.stars
         FROM finding f
-                 JOIN mission m ON f.mission_id = m.id
-                 JOIN route r ON m.route_id = r.id
-                 JOIN drone d ON m.drone_id = d.id
                  JOIN sys_user u ON f.reporter_id = u.id
+                 LEFT JOIN mission m ON f.mission_id = m.id
+                 LEFT JOIN route r ON m.route_id = r.id
+                 LEFT JOIN drone d ON m.drone_id = d.id
+                 LEFT JOIN mission vm ON f.verify_mission_id = vm.id
+                 LEFT JOIN drone vd ON vm.drone_id = vd.id
+                 LEFT JOIN rating s ON s.finding_id = f.id
     </sql>
 
     <select id="find" resultType="Finding">
@@ -19,8 +24,11 @@
             <if test="status != null and status != ''">AND f.status = #{status}</if>
             <if test="dept != null and dept != ''">AND f.dept = #{dept}</if>
             <if test="missionId != null">AND f.mission_id = #{missionId}</if>
+            <if test="source != null and source != ''">AND f.source = #{source}</if>
+            <if test="reporterId != null">AND f.reporter_id = #{reporterId}</if>
         </where>
-        ORDER BY f.urgent DESC, f.id DESC
+        ORDER BY FIELD(f.status, 'NEW', 'VERIFYING') = 0, f.status != 'DOING',
+                 IF(f.status IN ('NEW', 'VERIFYING', 'DOING'), f.urgent, 0) DESC, f.created_at DESC, f.id DESC
     </select>
 
     <select id="get" resultType="Finding">
@@ -28,10 +36,19 @@
         WHERE f.id = #{id}
     </select>
 
+    <select id="byVerify" resultType="Finding">
+        <include refid="cols"/>
+        WHERE f.verify_mission_id = #{missionId}
+    </select>
+
+    <select id="countOpen" resultType="int">
+        SELECT COUNT(*) FROM finding WHERE source = 'PUBLIC' AND status IN ('NEW', 'VERIFYING')
+    </select>
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO finding (mission_id, category, urgent, description, lng, lat, photo, dept, reporter_id)
-        VALUES (#{missionId}, #{category}, #{urgent}, #{description}, #{lng}, #{lat}, #{photo}, #{dept},
-                #{reporterId})
+        INSERT INTO finding (source, mission_id, category, urgent, description, lng, lat, photo, dept, reporter_id)
+        VALUES (COALESCE(#{source}, 'DRONE'), #{missionId}, #{category}, #{urgent}, #{description}, #{lng}, #{lat},
+                #{photo}, #{dept}, #{reporterId})
     </insert>
 
     <update id="update">
@@ -42,7 +59,7 @@
     </update>
 
     <delete id="delete">
-        DELETE FROM finding WHERE id = #{id} AND status = 'NEW'
+        DELETE FROM finding WHERE id = #{id} AND status = 'NEW' AND verify_mission_id IS NULL
     </delete>
 
     <update id="move">
@@ -55,5 +72,26 @@
             <if test="to == 'CHECKED'">checked_at = NOW(),</if>
         </set>
         WHERE id = #{id} AND status = #{from}
+    </update>
+
+    <update id="verifying">
+        UPDATE finding SET status = 'VERIFYING', verify_mission_id = #{missionId}, arrived_at = NULL
+        WHERE id = #{id} AND status = 'NEW'
+    </update>
+
+    <update id="arrived">
+        UPDATE finding SET arrived_at = NOW() WHERE verify_mission_id = #{missionId} AND arrived_at IS NULL
+    </update>
+
+    <update id="unverify">
+        UPDATE finding SET status = 'NEW', note = #{note}
+        WHERE verify_mission_id = #{missionId} AND status = 'VERIFYING' AND arrived_at IS NULL
+    </update>
+
+    <update id="judge">
+        UPDATE finding
+        SET status = IF(#{real}, 'DOING', 'FALSE'), verified = #{real}, verify_note = #{note},
+            urgent = urgent OR #{urgent}
+        WHERE id = #{id} AND status IN ('NEW', 'VERIFYING')
     </update>
 </mapper>

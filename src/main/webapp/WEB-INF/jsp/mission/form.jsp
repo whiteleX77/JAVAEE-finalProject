@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>新建任务 | 无人机巡检调度台</title>
+    <title>新建任务 | 校园无人机服务平台</title>
 </head>
 <body data-ctx="${ctx}">
 <c:set var="nav" value="missions"/>
@@ -53,12 +53,7 @@
                 </label>
             </div>
             <p class="muted" style="margin: 16px 0 0">
-                <c:choose>
-                    <c:when test="${empty weather}">还没有风况记录，<a href="${ctx}/weather">先去录入</a>。</c:when>
-                    <c:otherwise>按当前风况评估：${weather.dirName}
-                        <fmt:formatNumber value="${weather.windSpeed}" pattern="0.0"/> m/s，${weather.turbulenceName}湍流，
-                        <a href="${ctx}/weather">修改</a></c:otherwise>
-                </c:choose>
+                按航线经过的测风区取最新风况评估，<a href="${ctx}/weather">看风况与侦察</a>。
             </p>
             <div id="risk"></div>
             <div class="form-actions">
@@ -107,15 +102,15 @@
         var cls = r.verdict === '可飞' ? 'v-ok' : r.verdict === '谨慎' ? 'v-caution' : 'v-no';
         var li = r.reasons.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
         return '<div class="risk"><div class="risk-head"><span class="verdict ' + cls + '">' + r.verdict + '</span>'
-            + '<span class="muted">风扰评估，' + r.scenarios + ' 次阵风仿真</span></div>'
+            + '<span class="muted">' + esc(r.method) + '</span></div>'
+            + '<p class="muted">' + esc(r.windNote) + '</p>'
             + '<ul class="reasons">' + li + '</ul>'
             + '<div class="readouts num"><div><span>预计用时</span><b>' + r.minutes + '</b><small>分钟</small></div>'
             + '<div><span>预计耗电</span><b>' + fixed(r.battery, 0) + '</b><small>%</small></div>'
-            + '<div><span>偏航 95% 分位</span><b>' + fixed(r.devP95, 1) + '</b><small>m</small></div></div>'
-            + '<dl class="kv num"><dt>阵风标准差</dt><dd>' + fixed(r.sigma, 2) + ' m/s，相关尺度 ' + fixed(r.scale, 0)
-            + ' m</dd><dt>侵入禁飞区</dt><dd>' + r.hits + ' / ' + r.scenarios + ' 次</dd>'
-            + '<dt>平均最小裕度</dt><dd>' + (r.marginMean == null ? '没有启用的禁飞区' : fixed(r.marginMean, 1) + ' m')
-            + '</dd></dl></div>';
+            + '<div><span>' + esc(r.driftName) + '</span><b>' + fixed(r.drift, 1) + '</b><small>m</small></div></div>'
+            + '<dl class="kv num">' + Object.keys(r.metrics).map(function (k) {
+                return '<dt>' + esc(k) + '</dt><dd>' + esc(r.metrics[k]) + '</dd>';
+            }).join('') + '</dl></div>';
     }
 
     function assess() {

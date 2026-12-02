@@ -14,7 +14,12 @@
                (SELECT COUNT(*) FROM alert WHERE created_at &gt;= #{since}) AS alerts,
                (SELECT COUNT(*) FROM alert WHERE created_at &gt;= #{since} AND status = 'OPEN') AS openAlerts,
                (SELECT COUNT(*) FROM finding WHERE created_at &gt;= #{since}) AS findings,
-               (SELECT COUNT(*) FROM finding WHERE created_at &gt;= #{since} AND status = 'CHECKED') AS checked
+               (SELECT COUNT(*) FROM finding WHERE created_at &gt;= #{since} AND status = 'CHECKED') AS checked,
+               (SELECT COUNT(*) FROM service_order WHERE created_at &gt;= #{since}) AS orders,
+               (SELECT COUNT(*) FROM service_order
+                WHERE created_at &gt;= #{since} AND status IN ('DELIVERED', 'DONE')) AS delivered,
+               (SELECT COUNT(*) FROM rating WHERE created_at &gt;= #{since}) AS ratings,
+               (SELECT ROUND(AVG(stars), 1) FROM rating WHERE created_at &gt;= #{since}) AS stars
     </select>
 
     <select id="daily" resultType="map">
@@ -61,8 +66,9 @@
     </select>
 
     <select id="findingCategories" resultType="map">
-        SELECT f.category AS name, SUM(f.status = 'NEW') AS fresh, SUM(f.status = 'DOING') AS doing,
-               SUM(f.status = 'DONE') AS done, SUM(f.status = 'CHECKED') AS checked, COUNT(*) AS total
+        SELECT f.category AS name, SUM(f.status IN ('NEW', 'VERIFYING')) AS fresh, SUM(f.status = 'DOING') AS doing,
+               SUM(f.status = 'DONE') AS done, SUM(f.status = 'CHECKED') AS checked, SUM(f.status = 'FALSE') AS untrue,
+               COUNT(*) AS total
         FROM finding f
         WHERE f.created_at &gt;= #{since}
         GROUP BY f.category
@@ -76,5 +82,17 @@
         WHERE f.created_at &gt;= #{since} AND f.handled_at IS NOT NULL
         GROUP BY f.dept
         ORDER BY value DESC, f.dept
+    </select>
+
+    <select id="orders" resultType="map">
+        SELECT o.category AS name, SUM(o.status IN ('DELIVERED', 'DONE')) AS done,
+               SUM(o.status IN ('SUBMITTED', 'QUEUED', 'ASSIGNED', 'DELIVERING')) AS doing,
+               SUM(o.status IN ('REJECTED', 'CANCELLED')) AS dropped, COUNT(*) AS total,
+               ROUND(AVG(TIMESTAMPDIFF(SECOND, o.accepted_at, o.delivered_at)) / 60, 1) AS value,
+               ROUND(AVG(r.stars), 1) AS stars
+        FROM service_order o LEFT JOIN rating r ON r.order_id = o.id
+        WHERE o.created_at &gt;= #{since}
+        GROUP BY o.category
+        ORDER BY total DESC, o.category
     </select>
 </mapper>

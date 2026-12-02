@@ -3,8 +3,8 @@ package com.uav.controller;
 import com.uav.common.BizException;
 import com.uav.entity.User;
 import com.uav.interceptor.Admin;
+import com.uav.service.PlaceService;
 import com.uav.service.UserService;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -22,6 +23,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class UserController {
     @Autowired
     private UserService service;
+    @Autowired
+    private PlaceService places;
 
     @GetMapping
     public String list(@RequestParam(value = "kw", required = false) String kw,
@@ -49,9 +52,9 @@ public class UserController {
 
     @PostMapping("/save")
     public String save(@ModelAttribute User user, @RequestParam(value = "pwd", required = false) String pwd,
-                       HttpSession session, Model model, RedirectAttributes ra) {
+                       @SessionAttribute("user") User me, Model model, RedirectAttributes ra) {
         try {
-            service.save(user, pwd, me(session));
+            service.save(user, pwd, me.getId());
         } catch (BizException e) {
             model.addAttribute("error", e.getMessage());
             return form(user, model);
@@ -61,9 +64,9 @@ public class UserController {
     }
 
     @PostMapping("/{id}/toggle")
-    public String toggle(@PathVariable("id") int id, HttpSession session, RedirectAttributes ra) {
+    public String toggle(@PathVariable("id") int id, @SessionAttribute("user") User me, RedirectAttributes ra) {
         try {
-            service.toggle(id, me(session));
+            service.toggle(id, me.getId());
             ra.addFlashAttribute("msg", "已更新账号状态");
         } catch (BizException e) {
             ra.addFlashAttribute("error", e.getMessage());
@@ -71,12 +74,11 @@ public class UserController {
         return "redirect:/users";
     }
 
-    private int me(HttpSession session) {
-        return ((User) session.getAttribute("user")).getId();
-    }
-
     private String form(User u, Model model) {
         model.addAttribute("u", u);
+        model.addAttribute("depts", UserService.DEPTS);
+        model.addAttribute("studentPlaces", places.targets("STUDENT"));
+        model.addAttribute("teacherPlaces", places.targets("TEACHER"));
         return "user/form";
     }
 }

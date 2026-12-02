@@ -2,7 +2,7 @@
     var data = JSON.parse(document.getElementById('stats-data').textContent);
     var INK = '#1d2930', INK2 = '#536068', GRID = '#e2e5df', AXIS = '#c4c9c2', SURFACE = '#f6f7f2';
     var FONT = 'B612, DengXian, "Microsoft YaHei", sans-serif';
-    var C = {brand: '#a3236b', red: '#c33125', amber: '#bc8225', blue: '#26578b', green: '#247848'};
+    var C = {brand: '#a3236b', red: '#c33125', amber: '#bc8225', blue: '#26578b', green: '#247848', gray: '#8b949a'};
     var TURB = ['#cf88a8', '#bc5889', '#a3236b'];
     var esc = echarts.format.encodeHTML;
     var charts = [];
@@ -101,7 +101,7 @@
         }, rows.length === 0, rows.length * 34 + 34);
     }
 
-    function stacked(id, rows, parts) {
+    function stacked(id, rows, parts, unit) {
         var keys = parts.map(function (p) { return p.key; });
         var values = capped(rows, keys, [0, 4, 4, 0]);
         mount(id, {
@@ -111,7 +111,7 @@
                 trigger: 'axis', axisPointer: {type: 'shadow', shadowStyle: {color: 'rgba(29,41,48,.05)'}},
                 formatter: function (ps) {
                     var r = rows[ps[0].dataIndex];
-                    return head(r.name + '，共 ' + r.total + ' 条') + ps.map(function (p) {
+                    return head(r.name + '，共 ' + r.total + ' ' + unit) + ps.map(function (p) {
                         return row(p.color, p.value, p.seriesName);
                     }).join('');
                 }
@@ -155,13 +155,21 @@
         stacked('c-alerts', data.alerts, [
             {key: 'warn', name: '一般', color: C.amber},
             {key: 'danger', name: '严重', color: C.red}
-        ]);
+        ], '条');
         stacked('c-findings', data.findings, [
             {key: 'fresh', name: '待处理', color: C.red},
             {key: 'doing', name: '处理中', color: C.amber},
             {key: 'done', name: '已处理', color: C.blue},
-            {key: 'checked', name: '已复核', color: C.green}
-        ]);
+            {key: 'checked', name: '已复核', color: C.green},
+            {key: 'untrue', name: '不属实', color: C.gray}
+        ], '条');
+        stacked('c-orders', data.orders, [
+            {key: 'done', name: '已送达', color: C.green},
+            {key: 'doing', name: '进行中', color: C.blue},
+            {key: 'dropped', name: '未受理或取消', color: C.gray}
+        ], '张');
+        ranked('c-minutes', data.orders.filter(function (o) { return o.value !== null && o.value !== undefined; })
+            .sort(function (a, b) { return b.value - a.value; }), '分钟', false);
 
         var turb = data.turbulence;
         mount('c-turb', {

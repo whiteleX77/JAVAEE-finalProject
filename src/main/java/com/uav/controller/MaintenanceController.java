@@ -7,7 +7,6 @@ import com.uav.entity.User;
 import com.uav.interceptor.Admin;
 import com.uav.service.DroneService;
 import com.uav.service.MaintenanceService;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Date;
@@ -62,11 +62,11 @@ public class MaintenanceController {
 
     @PostMapping("/save")
     public String save(@ModelAttribute Maintenance m, @RequestParam(value = "after", required = false) String after,
-                       HttpSession session, Model model, RedirectAttributes ra) {
+                       @SessionAttribute("user") User user, Model model, RedirectAttributes ra) {
         boolean add = m.getId() == null;
         try {
             if (add) {
-                service.add(m, after, ((User) session.getAttribute("user")).getId());
+                service.add(m, after, user.getId());
             } else {
                 service.update(m);
             }

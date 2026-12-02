@@ -26,7 +26,13 @@ public interface DroneDao {
 
     List<Drone> usable();
 
-    int occupy(int id);
+    List<Drone> idle(@Param("duty") String duty, @Param("payload") int payload);
+
+    int occupy(@Param("id") int id, @Param("from") String from);
+
+    int reserve(int id);
+
+    int unreserve(int id);
 
     int release(@Param("id") int id, @Param("minutes") int minutes);
 }

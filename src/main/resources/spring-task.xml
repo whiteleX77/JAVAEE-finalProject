@@ -10,5 +10,7 @@
     <task:scheduler id="scheduler" pool-size="2"/>
     <task:scheduled-tasks scheduler="scheduler">
         <task:scheduled ref="flightSimulator" method="tick" fixed-rate="1000"/>
+        <task:scheduled ref="dailyJobs" method="scout" cron="0 0 7 * * *"/>
+        <task:scheduled ref="dailyJobs" method="forecast" cron="0 0 18 * * *"/>
     </task:scheduled-tasks>
 </beans>

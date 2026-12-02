@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.PlaceDao">
+    <select id="find" resultType="Place">
+        SELECT * FROM place
+        <where>
+            <if test="kw != null and kw != ''">AND name LIKE CONCAT('%', #{kw}, '%')</if>
+            <if test="type != null and type != ''">AND type = #{type}</if>
+        </where>
+        ORDER BY FIELD(type, '宿舍', '教学楼', '办公楼', '图书馆', '体育馆', '食堂', '校医室', '快递站', '其他'), name
+    </select>
+
+    <select id="get" resultType="Place">
+        SELECT * FROM place WHERE id = #{id}
+    </select>
+
+    <select id="byName" resultType="Place">
+        SELECT * FROM place WHERE name = #{name}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO place (name, type, lng, lat, backup_lng, backup_lat, note)
+        VALUES (#{name}, #{type}, #{lng}, #{lat}, #{backupLng}, #{backupLat}, #{note})
+    </insert>
+
+    <update id="update">
+        UPDATE place
+        SET name = #{name}, type = #{type}, lng = #{lng}, lat = #{lat}, backup_lng = #{backupLng},
+            backup_lat = #{backupLat}, note = #{note}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM place WHERE id = #{id}
+    </delete>
+
+    <select id="countByName" resultType="int">
+        SELECT COUNT(*) FROM place WHERE name = #{name}
+        <if test="id != null">AND id != #{id}</if>
+    </select>
+
+    <select id="refs" resultType="int">
+        SELECT (SELECT COUNT(*) FROM sys_user WHERE place_id = #{id})
+                   + (SELECT COUNT(*) FROM service_order WHERE place_id = #{id} OR pickup_id = #{id})
+    </select>
+</mapper>

@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>机队 | 无人机巡检调度台</title>
+    <title>机队 | 校园无人机服务平台</title>
 </head>
 <body>
 <c:set var="nav" value="drones"/>
@@ -59,7 +59,7 @@
             <div class="strip st-${d.status}">
                 <span class="band"></span>
                 <span class="code"><c:out value="${d.code}"/><c:if test="${d.device}"><span
-                        class="sub">机载设备上报</span></c:if></span>
+                        class="sub">机载设备上报</span></c:if><span class="sub">${d.dutiesName}</span></span>
                 <span class="model">
                     <img src="${ctx}${d.image}" alt="">
                     <span>${d.model.name}<br><span class="muted num">续航 ${d.model.maxFlightMin} min</span></span>

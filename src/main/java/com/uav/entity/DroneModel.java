@@ -13,6 +13,7 @@ public class DroneModel {
     private String tempRange;
     private String payload;
     private String image;
+    private Integer maxPayloadG;
 
     public Integer getId() {
         return id;
@@ -108,5 +109,13 @@ public class DroneModel {
 
     public void setImage(String image) {
         this.image = image;
+    }
+
+    public Integer getMaxPayloadG() {
+        return maxPayloadG;
+    }
+
+    public void setMaxPayloadG(Integer maxPayloadG) {
+        this.maxPayloadG = maxPayloadG;
     }
 }

@@ -5,8 +5,6 @@ import com.uav.entity.Route;
 import com.uav.entity.User;
 import com.uav.service.RouteService;
 import com.uav.service.ZoneService;
-import com.uav.service.impl.RouteServiceImpl;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -32,7 +31,7 @@ public class RouteController {
         model.addAttribute("routes", service.find(kw, purpose));
         model.addAttribute("shapes", service.all());
         model.addAttribute("zones", zones.enabled());
-        model.addAttribute("purposes", RouteServiceImpl.PURPOSES);
+        model.addAttribute("purposes", RouteService.PURPOSES);
         model.addAttribute("kw", kw);
         model.addAttribute("purpose", purpose);
         return "route/list";
@@ -50,7 +49,7 @@ public class RouteController {
         Route r = new Route();
         r.setAltitude(60);
         r.setSpeed(8.0);
-        r.setPurpose(RouteServiceImpl.PURPOSES.get(0));
+        r.setPurpose(RouteService.PURPOSES.get(0));
         return form(r, null, model);
     }
 
@@ -62,8 +61,7 @@ public class RouteController {
 
     @PostMapping("/save")
     public String save(@ModelAttribute Route route, @RequestParam(value = "points", required = false) String points,
-                       HttpSession session, Model model, RedirectAttributes ra) {
-        User user = (User) session.getAttribute("user");
+                       @SessionAttribute("user") User user, Model model, RedirectAttributes ra) {
         try {
             service.save(route, points, user.getId());
         } catch (BizException e) {
@@ -89,7 +87,7 @@ public class RouteController {
         model.addAttribute("route", r);
         model.addAttribute("points", points);
         model.addAttribute("zones", zones.enabled());
-        model.addAttribute("purposes", RouteServiceImpl.PURPOSES);
+        model.addAttribute("purposes", RouteService.PURPOSES);
         return "route/form";
     }
 }

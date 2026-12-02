@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.dao.EventDao">
+    <insert id="insert">
+        INSERT INTO mission_event (mission_id, ts, lng, lat, level, text)
+        VALUES (#{missionId}, #{ts}, #{lng}, #{lat}, #{level}, #{text})
+    </insert>
+
+    <select id="byMission" resultType="FlightEvent">
+        SELECT * FROM mission_event WHERE mission_id = #{missionId} ORDER BY ts, id
+    </select>
+</mapper>

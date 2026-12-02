@@ -2,6 +2,7 @@ package com.uav.service.impl;
 
 import com.uav.aop.Log;
 import com.uav.common.BizException;
+import com.uav.common.Checks;
 import com.uav.common.Geo;
 import com.uav.common.NotFoundException;
 import com.uav.dao.RouteDao;
@@ -22,8 +23,6 @@ import java.util.Set;
 
 @Service
 public class RouteServiceImpl implements RouteService {
-    public static final List<String> PURPOSES = List.of("安防巡逻", "设施巡检", "水域巡查", "活动保障");
-
     @Autowired
     private RouteDao dao;
     @Autowired
@@ -52,12 +51,8 @@ public class RouteServiceImpl implements RouteService {
     @Log("保存航线")
     @Transactional
     public void save(Route r, String points, int userId) {
-        if (r.getName() == null || r.getName().isBlank()) {
-            throw new BizException("航线名称要填写");
-        }
-        if (!PURPOSES.contains(r.getPurpose())) {
-            throw new BizException("请选择航线用途");
-        }
+        Checks.text(r.getName(), 32, "航线名称要填写，最多 32 个字");
+        Checks.oneOf(PURPOSES, r.getPurpose(), "请选择航线用途");
         if (r.getAltitude() == null || r.getAltitude() < 20 || r.getAltitude() > 120) {
             throw new BizException("飞行高度要在 20 到 120 米之间");
         }
@@ -98,8 +93,7 @@ public class RouteServiceImpl implements RouteService {
         }
     }
 
-    @Override
-    public List<String> crossings(List<Waypoint> points, List<NoFlyZone> zones) {
+    private static List<String> crossings(List<Waypoint> points, List<NoFlyZone> zones) {
         Set<String> hit = new LinkedHashSet<>();
         for (NoFlyZone z : zones) {
             double zx = Geo.x(z.getCenterLng());

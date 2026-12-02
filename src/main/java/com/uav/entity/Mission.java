@@ -24,6 +24,36 @@ public class Mission {
     private String droneCode;
     private String modelName;
     private String userName;
+    private String type;
+    private String title;
+    private String path;
+    private Integer altitude;
+    private Double speed;
+    private Integer orderId;
+
+    public String getTypeName() {
+        return typeName(type);
+    }
+
+    public static String typeName(String type) {
+        if (type == null) {
+            return "巡检";
+        }
+        return switch (type) {
+            case "DELIVERY" -> "配送";
+            case "VERIFY" -> "核实";
+            case "SCOUT" -> "气象侦察";
+            default -> "巡检";
+        };
+    }
+
+    public String getName() {
+        return title != null ? title : routeName;
+    }
+
+    public boolean isAdhoc() {
+        return routeId == null;
+    }
 
     public String getStatusName() {
         if (status == null) {
@@ -187,5 +217,53 @@ public class Mission {
 
     public void setUserName(String userName) {
         this.userName = userName;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public void setPath(String path) {
+        this.path = path;
+    }
+
+    public Integer getAltitude() {
+        return altitude;
+    }
+
+    public void setAltitude(Integer altitude) {
+        this.altitude = altitude;
+    }
+
+    public Double getSpeed() {
+        return speed;
+    }
+
+    public void setSpeed(Double speed) {
+        this.speed = speed;
+    }
+
+    public Integer getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(Integer orderId) {
+        this.orderId = orderId;
     }
 }

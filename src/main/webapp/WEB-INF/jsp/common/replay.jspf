@@ -1,0 +1,20 @@
+<%@ page pageEncoding="UTF-8" %>
+<div class="replay" id="replay">
+    <div class="rp-bar">
+        <button class="btn" type="button" id="rp-play" disabled>回放这次飞行</button>
+        <input type="range" id="rp-seek" min="0" max="1000" value="0" aria-label="回放进度">
+        <span class="num" id="rp-time">0:00 / 0:00</span>
+        <label>速度
+            <select id="rp-speed">
+                <option value="2">2 倍</option>
+                <option value="8" selected>8 倍</option>
+                <option value="32">32 倍</option>
+            </select>
+        </label>
+        <button class="link-btn" type="button" id="rp-zoom" hidden>看全校</button>
+    </div>
+    <p class="muted num" id="rp-read">按“回放这次飞行”，地图上会沿实际轨迹重走一遍。</p>
+    <h2 class="sec">飞行事件</h2>
+    <ol class="rp-list" id="rp-list"></ol>
+    <p class="hint">红点是出问题的位置（偏航、闯禁飞区、低电量、投放点人多、带回、中止），灰点是装货、吊放、到达现场这些正常节点。点事件可以跳到那一刻。</p>
+</div>

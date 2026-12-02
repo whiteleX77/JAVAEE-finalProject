@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="../common/head.jspf" %>
-    <title>${empty u.id ? '新建账号' : '编辑账号'} | 无人机巡检调度台</title>
+    <title>${empty u.id ? '新建账号' : '编辑账号'} | 校园无人机服务平台</title>
 </head>
 <body>
 <c:set var="nav" value="users"/>
@@ -41,12 +41,40 @@
                         <input type="hidden" name="role" value="${u.role}">
                     </c:when>
                     <c:otherwise>
-                        <select name="role">
-                            <option value="OPERATOR">操作员</option>
+                        <select name="role" id="role">
+                            <option value="OPERATOR">部门值班员</option>
                             <option value="ADMIN" ${u.role == 'ADMIN' ? 'selected' : ''}>管理员</option>
+                            <option value="TEACHER" ${u.role == 'TEACHER' ? 'selected' : ''}>教师</option>
+                            <option value="STUDENT" ${u.role == 'STUDENT' ? 'selected' : ''}>学生</option>
                         </select>
                     </c:otherwise>
                 </c:choose>
+            </label>
+            <label class="field" data-for="OPERATOR">
+                <span>所属部门</span>
+                <select name="dept">
+                    <c:forEach items="${depts}" var="x">
+                        <option value="${x}" ${x == u.dept ? 'selected' : ''}>${x}</option>
+                    </c:forEach>
+                </select>
+            </label>
+            <label class="field" data-for="TEACHER">
+                <span>默认送达地点</span>
+                <select name="placeId">
+                    <option value="">不设置</option>
+                    <c:forEach items="${teacherPlaces}" var="x">
+                        <option value="${x.id}" ${x.id == u.placeId ? 'selected' : ''}><c:out value="${x.name}"/></option>
+                    </c:forEach>
+                </select>
+            </label>
+            <label class="field" data-for="STUDENT">
+                <span>默认送达地点</span>
+                <select name="placeId">
+                    <option value="">不设置</option>
+                    <c:forEach items="${studentPlaces}" var="x">
+                        <option value="${x.id}" ${x.id == u.placeId ? 'selected' : ''}><c:out value="${x.name}"/></option>
+                    </c:forEach>
+                </select>
             </label>
             <label class="field">
                 <span>手机</span>
@@ -63,5 +91,24 @@
         </div>
     </form>
 </main>
+<script>
+    (function () {
+        var role = document.getElementById('role');
+
+        function sync() {
+            var r = role ? role.value : '${u.role}';
+            document.querySelectorAll('[data-for]').forEach(function (f) {
+                var on = f.dataset.for === r;
+                f.style.display = on ? '' : 'none';
+                f.querySelector('select').disabled = !on;
+            });
+        }
+
+        if (role) {
+            role.addEventListener('change', sync);
+        }
+        sync();
+    })();
+</script>
 </body>
 </html>

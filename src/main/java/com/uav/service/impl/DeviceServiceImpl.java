@@ -5,15 +5,13 @@ import com.uav.common.Geo;
 import com.uav.common.NotFoundException;
 import com.uav.dao.DroneDao;
 import com.uav.dao.MissionDao;
-import com.uav.dao.RouteDao;
 import com.uav.entity.Drone;
 import com.uav.entity.Mission;
-import com.uav.entity.Route;
 import com.uav.service.DeviceService;
 import com.uav.sim.DeviceReply;
 import com.uav.sim.DeviceReport;
-import com.uav.sim.FlightPath;
 import com.uav.sim.FlightSimulator;
+import com.uav.sim.Plan;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -21,7 +19,6 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 @Service
@@ -33,8 +30,6 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private MissionDao missionDao;
     @Autowired
-    private RouteDao routeDao;
-    @Autowired
     private FlightSimulator simulator;
 
     @Override
@@ -45,19 +40,14 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public Map<String, Object> mission(String code) {
-        Drone d = device(code);
-        Mission m = current(d);
-        Route r = routeDao.get(m.getRouteId());
-        List<double[]> path = FlightPath.of(r, d).stream()
-                .map(p -> new double[]{Math.round(Geo.lng(p[0]) * 1e7) / 1e7, Math.round(Geo.lat(p[1]) * 1e7) / 1e7})
-                .toList();
+        Mission m = current(device(code));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("missionId", m.getId());
         data.put("code", m.getCode());
-        data.put("route", r.getName());
-        data.put("alt", r.getAltitude());
-        data.put("speed", r.getSpeed());
-        data.put("path", path);
+        data.put("route", m.getName());
+        data.put("alt", m.getAltitude());
+        data.put("speed", m.getSpeed());
+        data.put("path", Plan.parse(m.getPath()).lngLat());
         return data;
     }
 

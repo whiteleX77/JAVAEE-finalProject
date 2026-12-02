@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
     <%@ include file="common/head.jspf" %>
-    <title>统计 | 无人机巡检调度台</title>
+    <title>统计 | 校园无人机服务平台</title>
 </head>
 <body>
 <c:set var="nav" value="stats"/>
@@ -26,7 +26,7 @@
         <button class="btn ghost" type="submit">查询</button>
     </form>
 
-    <section class="kpis">
+    <section class="kpis quad">
         <div class="kpi"><span>执行架次</span><b>${s.kpi.flights}</b><small>架次</small></div>
         <div class="kpi"><span>完成率</span>
             <c:choose>
@@ -37,7 +37,9 @@
         <div class="kpi"><span>飞行里程</span><b><fmt:formatNumber value="${s.kpi.km}" pattern="0.0"/></b><small>km</small></div>
         <div class="kpi"><span>飞行时长</span><b><fmt:formatNumber value="${s.kpi.hours}" pattern="0.0"/></b><small>小时</small></div>
         <div class="kpi"><span>告警</span><b>${s.kpi.alerts}</b><small>条，未处理 ${s.kpi.openAlerts}</small></div>
-        <div class="kpi"><span>巡检发现</span><b>${s.kpi.findings}</b><small>条，已复核 ${s.kpi.checked}</small></div>
+        <div class="kpi"><span>配送单</span><b>${s.kpi.orders}</b><small>张，已送达 ${s.kpi.delivered}</small></div>
+        <div class="kpi"><span>服务评分</span><b>${empty s.kpi.stars ? '无' : s.kpi.stars}</b><small>星，${s.kpi.ratings} 条评价</small></div>
+        <div class="kpi"><span>上报与发现</span><b>${s.kpi.findings}</b><small>条，已复核 ${s.kpi.checked}</small></div>
     </section>
 
     <section class="charts">
@@ -52,6 +54,42 @@
                     <c:forEach items="${s.daily}" var="d">
                         <c:if test="${d.done + d.aborted > 0}">
                             <tr><td class="num">${d.day}</td><td class="num">${d.done}</td><td class="num">${d.aborted}</td></tr>
+                        </c:if>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </details>
+        </figure>
+
+        <figure class="chart">
+            <figcaption><h2>配送单类型与进度</h2><p class="note">按申请时间统计，类型名后是合计张数</p></figcaption>
+            <div id="c-orders" class="plot" role="img" aria-label="配送单类型与进度条形图"></div>
+            <details class="data">
+                <summary>查看数据表</summary>
+                <table class="table">
+                    <thead><tr><th>类型</th><th>已送达</th><th>进行中</th><th>未受理或取消</th><th>合计</th><th>平均星级</th></tr></thead>
+                    <tbody>
+                    <c:forEach items="${s.orders}" var="o">
+                        <tr><td>${o.name}</td><td class="num">${o.done}</td><td class="num">${o.doing}</td>
+                            <td class="num">${o.dropped}</td><td class="num">${o.total}</td>
+                            <td class="num">${empty o.stars ? '无评价' : o.stars}</td></tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </details>
+        </figure>
+
+        <figure class="chart">
+            <figcaption><h2>各类配送平均用时</h2><p class="note">从受理到吊放完成，单位分钟，含排队和装货</p></figcaption>
+            <div id="c-minutes" class="plot" role="img" aria-label="各类配送平均用时条形图"></div>
+            <details class="data">
+                <summary>查看数据表</summary>
+                <table class="table">
+                    <thead><tr><th>类型</th><th>已送达</th><th>平均分钟</th></tr></thead>
+                    <tbody>
+                    <c:forEach items="${s.orders}" var="o">
+                        <c:if test="${not empty o.value}">
+                            <tr><td>${o.name}</td><td class="num">${o.done}</td><td class="num">${o.value}</td></tr>
                         </c:if>
                     </c:forEach>
                     </tbody>
@@ -128,16 +166,17 @@
         </figure>
 
         <figure class="chart">
-            <figcaption><h2>巡检发现类型与状态</h2><p class="note">按上报时间统计，类型名后是合计条数</p></figcaption>
-            <div id="c-findings" class="plot" role="img" aria-label="巡检发现类型与状态条形图"></div>
+            <figcaption><h2>问题类型与状态</h2><p class="note">师生上报和巡检发现合在一起，类型名后是合计条数</p></figcaption>
+            <div id="c-findings" class="plot" role="img" aria-label="问题类型与状态条形图"></div>
             <details class="data">
                 <summary>查看数据表</summary>
                 <table class="table">
-                    <thead><tr><th>类型</th><th>待处理</th><th>处理中</th><th>已处理</th><th>已复核</th><th>合计</th></tr></thead>
+                    <thead><tr><th>类型</th><th>待处理</th><th>处理中</th><th>已处理</th><th>已复核</th><th>不属实</th><th>合计</th></tr></thead>
                     <tbody>
                     <c:forEach items="${s.findings}" var="f">
                         <tr><td>${f.name}</td><td class="num">${f.fresh}</td><td class="num">${f.doing}</td>
-                            <td class="num">${f.done}</td><td class="num">${f.checked}</td><td class="num">${f.total}</td></tr>
+                            <td class="num">${f.done}</td><td class="num">${f.checked}</td><td class="num">${f.untrue}</td>
+                            <td class="num">${f.total}</td></tr>
                     </c:forEach>
                     </tbody>
                 </table>
