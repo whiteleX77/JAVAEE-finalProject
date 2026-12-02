@@ -1,7 +1,7 @@
 <%@ page pageEncoding="UTF-8" %>
 <header class="bar">
     <a class="brand" href="${ctx}/">
-        <img src="${ctx}/static/img/logo.svg" alt="" width="26" height="26">
+        <img src="${ctx}/static/img/logo.svg?v=${applicationScope.ver}" alt="" width="26" height="26">
         无人机巡检调度台
     </a>
     <nav class="nav">

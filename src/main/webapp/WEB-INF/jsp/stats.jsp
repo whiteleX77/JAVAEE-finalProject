@@ -162,7 +162,7 @@
     </section>
 </main>
 <script type="application/json" id="stats-data">${json}</script>
-<script src="${ctx}/static/js/echarts.min.js"></script>
-<script src="${ctx}/static/js/stats.js"></script>
+<script src="${ctx}/static/js/echarts.min.js?v=${applicationScope.ver}"></script>
+<script src="${ctx}/static/js/stats.js?v=${applicationScope.ver}"></script>
 </body>
 </html>

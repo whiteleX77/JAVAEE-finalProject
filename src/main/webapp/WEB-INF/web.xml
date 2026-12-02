@@ -13,6 +13,9 @@
         <listener-class>com.uav.common.TimeZoneListener</listener-class>
     </listener>
     <listener>
+        <listener-class>com.uav.common.AssetVersionListener</listener-class>
+    </listener>
+    <listener>
         <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
     </listener>
 

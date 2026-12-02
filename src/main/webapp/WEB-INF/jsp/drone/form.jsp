@@ -99,7 +99,7 @@
         </div>
     </form>
 </main>
-<script src="${ctx}/static/js/campus.js"></script>
+<script src="${ctx}/static/js/campus.js?v=${applicationScope.ver}"></script>
 <script>
     var svg = document.getElementById('picker');
     var mark = document.getElementById('home');

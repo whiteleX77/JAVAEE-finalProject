@@ -115,7 +115,7 @@
     </div>
 </main>
 <c:if test="${not empty current}">
-    <script src="${ctx}/static/js/barb.js"></script>
+    <script src="${ctx}/static/js/barb.js?v=${applicationScope.ver}"></script>
     <script>
         document.getElementById('barbNow').innerHTML = BARB.svg(${current.windSpeed}, ${current.windDir}, 72);
     </script>

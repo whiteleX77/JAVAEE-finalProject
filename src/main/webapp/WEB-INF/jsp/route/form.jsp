@@ -66,7 +66,7 @@
         </div>
     </form>
 </main>
-<script src="${ctx}/static/js/campus.js"></script>
+<script src="${ctx}/static/js/campus.js?v=${applicationScope.ver}"></script>
 <script>
     var zones = [<c:forEach items="${zones}" var="z" varStatus="s">{code: '${z.code}', x: ${z.x}, y: ${z.y}, r: ${z.radius}}${s.last ? '' : ','}</c:forEach>];
     var NS = 'http://www.w3.org/2000/svg';

@@ -7,4 +7,4 @@
         <path d="M0,1 L9,5 L0,9 Z" fill="#a3236b"/>
     </marker>
 </defs>
-<image href="${ctx}/static/img/campus.svg" x="-300" y="-220" width="2320" height="1640"/>
+<image href="${ctx}/static/img/campus.svg?v=${applicationScope.ver}" x="-300" y="-220" width="2320" height="1640"/>

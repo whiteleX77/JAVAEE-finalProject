@@ -28,7 +28,9 @@
         </mvc:message-converters>
     </mvc:annotation-driven>
 
-    <mvc:resources mapping="/static/**" location="/static/"/>
+    <mvc:resources mapping="/static/**" location="/static/">
+        <mvc:cache-control no-cache="true"/>
+    </mvc:resources>
 
     <mvc:interceptors>
         <mvc:interceptor>

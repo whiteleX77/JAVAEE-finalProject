@@ -94,7 +94,7 @@
 <script>
     var PADS = [<c:forEach items="${drones}" var="d" varStatus="s">{code: '${d.code}', x: ${d.homeX}, y: ${d.homeY}}${s.last ? '' : ','}</c:forEach>];
 </script>
-<script src="${ctx}/static/js/barb.js"></script>
-<script src="${ctx}/static/js/monitor.js"></script>
+<script src="${ctx}/static/js/barb.js?v=${applicationScope.ver}"></script>
+<script src="${ctx}/static/js/monitor.js?v=${applicationScope.ver}"></script>
 </body>
 </html>
