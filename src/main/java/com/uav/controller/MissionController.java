@@ -15,6 +15,7 @@ import com.uav.service.RouteService;
 import com.uav.service.WeatherService;
 import com.uav.service.ZoneService;
 import com.uav.sim.FlightPath;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -23,10 +24,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.net.URI;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -111,15 +114,38 @@ public class MissionController {
     }
 
     @PostMapping("/{id}/start")
-    public String start(@PathVariable("id") int id, RedirectAttributes ra) {
+    public String start(@PathVariable("id") int id, @RequestHeader(value = "Referer", required = false) String referer,
+                        HttpServletRequest req, RedirectAttributes ra) {
+        String from = local(referer, req.getContextPath());
+        boolean monitor = from.equals("/monitor");
+        boolean list = from.equals("/missions") || from.startsWith("/missions?");
         try {
             service.start(id);
         } catch (BizException e) {
             ra.addFlashAttribute("error", "派发失败，任务保持待执行：" + e.getMessage());
-            return "redirect:/missions/" + id;
+            return "redirect:" + (list ? from : "/missions/" + id);
         }
-        ra.addFlashAttribute("msg", "已派发 " + service.get(id).getCode() + "，无人机正在起飞");
-        return "redirect:/monitor";
+        String code = service.get(id).getCode();
+        if (monitor) {
+            ra.addFlashAttribute("msg", "已派发 " + code + "，无人机正在起飞");
+            return "redirect:/monitor";
+        }
+        ra.addFlashAttribute("msg", "已派发 " + code + "，无人机正在起飞，点顶部的“监控”可以看实时飞行");
+        return "redirect:" + (list ? from : "/missions");
+    }
+
+    private String local(String referer, String ctx) {
+        try {
+            URI u = URI.create(referer);
+            String path = u.getRawPath();
+            if (path == null || !path.startsWith(ctx + "/")) {
+                return "";
+            }
+            path = path.substring(ctx.length());
+            return u.getRawQuery() == null ? path : path + "?" + u.getRawQuery();
+        } catch (RuntimeException e) {
+            return "";
+        }
     }
 
     @PostMapping("/{id}/abort")
