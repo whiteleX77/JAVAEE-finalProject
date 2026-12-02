@@ -9,6 +9,7 @@
 <c:set var="nav" value="drones"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
+    <a class="back" href="${ctx}/drones">返回机队</a>
     <div class="head">
         <h1>${empty drone.id ? '登记无人机' : '编辑 '.concat(drone.code)}</h1>
     </div>

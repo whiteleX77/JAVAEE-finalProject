@@ -9,6 +9,7 @@
 <c:set var="nav" value="missions"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
+    <a class="back" href="${ctx}/missions">返回任务列表</a>
     <div class="head">
         <h1 class="num">${mission.code}</h1>
         <span class="chip st-${mission.status}">${mission.statusName}</span>

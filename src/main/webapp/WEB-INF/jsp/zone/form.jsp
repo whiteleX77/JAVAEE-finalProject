@@ -9,6 +9,7 @@
 <c:set var="nav" value="zones"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
+    <a class="back" href="${ctx}/zones">返回禁飞区列表</a>
     <div class="head">
         <h1>${empty zone.id ? '新增禁飞区' : '编辑 '.concat(zone.code)}</h1>
     </div>

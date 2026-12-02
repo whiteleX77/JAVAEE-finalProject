@@ -9,6 +9,7 @@
 <c:set var="nav" value="findings"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
+    <a class="back" href="${ctx}/findings">返回巡检发现列表</a>
     <div class="head">
         <h1>${f.category}</h1>
         <span class="chip fs-${f.status}">${f.statusName}</span>

@@ -9,6 +9,7 @@
 <c:set var="nav" value="findings"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
+    <a class="back" href="${ctx}/findings">返回巡检发现列表</a>
     <div class="head"><h1>${empty f.id ? '上报巡检发现' : '修改巡检发现'}</h1></div>
     <c:if test="${not empty error}"><div class="flash err"><c:out value="${error}"/></div></c:if>
     <c:if test="${empty missions}">

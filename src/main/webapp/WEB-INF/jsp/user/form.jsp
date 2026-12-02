@@ -9,6 +9,7 @@
 <c:set var="nav" value="users"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
+    <a class="back" href="${ctx}/users">返回用户列表</a>
     <div class="head"><h1>${empty u.id ? '新建账号' : '编辑账号'}</h1></div>
     <c:if test="${not empty error}"><div class="flash err"><c:out value="${error}"/></div></c:if>
 

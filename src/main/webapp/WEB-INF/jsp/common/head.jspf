@@ -9,3 +9,4 @@
 <link rel="icon" href="${ctx}/static/img/logo.svg?v=${applicationScope.ver}" type="image/svg+xml">
 <link rel="stylesheet" href="${ctx}/static/css/app.css?v=${applicationScope.ver}">
 <script src="${ctx}/static/js/slide.js?v=${applicationScope.ver}"></script>
+<script src="${ctx}/static/js/form.js?v=${applicationScope.ver}" defer></script>

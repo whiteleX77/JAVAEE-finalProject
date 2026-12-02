@@ -9,6 +9,7 @@
 <c:set var="nav" value="drones"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
+    <a class="back" href="${ctx}/maintenance">返回维保记录</a>
     <div class="head"><h1>${empty m.id ? '登记维保' : '修改维保记录'}</h1></div>
     <c:if test="${not empty error}"><div class="flash err"><c:out value="${error}"/></div></c:if>
 

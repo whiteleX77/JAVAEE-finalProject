@@ -37,6 +37,7 @@ public class ApiController {
 
     @GetMapping("/monitor")
     public Result monitor() {
+        simulator.sync();
         List<FlightView> flights = simulator.snapshot();
         Map<Integer, String> shapes = new HashMap<>();
         for (FlightView f : flights) {

@@ -9,6 +9,7 @@
 <c:set var="nav" value="routes"/>
 <%@ include file="../common/nav.jspf" %>
 <main class="page">
+    <a class="back" href="${ctx}/routes">返回航线列表</a>
     <div class="head">
         <h1><c:out value="${route.name}"/></h1>
         <span class="count">${route.purpose}</span>
