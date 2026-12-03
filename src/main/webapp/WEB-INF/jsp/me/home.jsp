@@ -26,6 +26,12 @@
     <c:if test="${not empty msg}"><div class="flash"><c:out value="${msg}"/></div></c:if>
     <c:if test="${not empty error}"><div class="flash err"><c:out value="${error}"/></div></c:if>
 
+    <c:if test="${sessionScope.user.pending}">
+        <div class="notice-op">
+            <strong>教师身份等管理员核对</strong>
+            <p>核对后可以申请教学资料、实验耗材、急救包和 AED。现在可以申请外卖、快递、药品，也可以上报问题。</p>
+        </div>
+    </c:if>
     <section class="catalog">
         <c:forEach items="${catalog}" var="it">
             <a class="item ${it.urgent ? 'urgent' : ''}" href="${ctx}/me/orders/new?category=${it.category}">

@@ -21,7 +21,10 @@
         <include refid="cols"/>
         <where>
             <if test="category != null and category != ''">AND f.category = #{category}</if>
-            <if test="status != null and status != ''">AND f.status = #{status}</if>
+            <choose>
+                <when test="status == 'OPEN'">AND f.status IN ('NEW', 'VERIFYING')</when>
+                <when test="status != null and status != ''">AND f.status = #{status}</when>
+            </choose>
             <if test="dept != null and dept != ''">AND f.dept = #{dept}</if>
             <if test="missionId != null">AND f.mission_id = #{missionId}</if>
             <if test="source != null and source != ''">AND f.source = #{source}</if>
@@ -42,7 +45,8 @@
     </select>
 
     <select id="countOpen" resultType="int">
-        SELECT COUNT(*) FROM finding WHERE source = 'PUBLIC' AND status IN ('NEW', 'VERIFYING')
+        SELECT COUNT(*) FROM finding WHERE status IN ('NEW', 'VERIFYING')
+        <if test="dept != null">AND dept = #{dept}</if>
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">

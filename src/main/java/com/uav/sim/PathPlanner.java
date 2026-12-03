@@ -133,17 +133,16 @@ public class PathPlanner {
         if (s < 0 || g < 0) {
             return null;
         }
-        int n = NX * NY;
-        boolean[] open = new boolean[n];
-        for (int k = 0; k < n; k++) {
+        boolean[] open = new boolean[NX * NY];
+        for (int k = 0; k < open.length; k++) {
             double[] c = center(k);
             open[k] = k == s || k == g || ok(c[0], c[1], zs, a, b);
         }
-        double[] cost = new double[n];
+        double[] cost = new double[open.length];
         Arrays.fill(cost, Double.MAX_VALUE);
-        int[] from = new int[n];
+        int[] from = new int[open.length];
         Arrays.fill(from, -1);
-        boolean[] done = new boolean[n];
+        boolean[] done = new boolean[open.length];
         PriorityQueue<double[]> q = new PriorityQueue<>(Comparator.comparingDouble(e -> e[0]));
         cost[s] = 0;
         q.add(new double[]{dist(s, b), s});
@@ -156,25 +155,12 @@ public class PathPlanner {
                 break;
             }
             done[k] = true;
-            int i = k % NX;
-            int j = k / NX;
-            for (int di = -1; di <= 1; di++) {
-                for (int dj = -1; dj <= 1; dj++) {
-                    int ni = i + di;
-                    int nj = j + dj;
-                    if (di == 0 && dj == 0 || ni < 0 || nj < 0 || ni >= NX || nj >= NY) {
-                        continue;
-                    }
-                    int m = nj * NX + ni;
-                    if (!open[m] || done[m] || di != 0 && dj != 0 && (!open[j * NX + ni] || !open[nj * NX + i])) {
-                        continue;
-                    }
-                    double c = cost[k] + (di != 0 && dj != 0 ? Math.sqrt(2) : 1) * CELL;
-                    if (c < cost[m]) {
-                        cost[m] = c;
-                        from[m] = k;
-                        q.add(new double[]{c + dist(m, b), m});
-                    }
+            for (int m : around(k, open)) {
+                double c = cost[k] + (k % NX != m % NX && k / NX != m / NX ? Math.sqrt(2) : 1) * CELL;
+                if (!done[m] && c < cost[m]) {
+                    cost[m] = c;
+                    from[m] = k;
+                    q.add(new double[]{c + dist(m, b), m});
                 }
             }
         }
@@ -188,6 +174,22 @@ public class PathPlanner {
         }
         path.addFirst(a);
         return new ArrayList<>(path);
+    }
+
+    private static int[] around(int k, boolean[] open) {
+        int[] out = new int[8];
+        int n = 0;
+        int i = k % NX;
+        int j = k / NX;
+        for (int ni = Math.max(0, i - 1); ni <= Math.min(NX - 1, i + 1); ni++) {
+            for (int nj = Math.max(0, j - 1); nj <= Math.min(NY - 1, j + 1); nj++) {
+                int m = nj * NX + ni;
+                if (m != k && open[m] && open[j * NX + ni] && open[nj * NX + i]) {
+                    out[n++] = m;
+                }
+            }
+        }
+        return Arrays.copyOf(out, n);
     }
 
     private static int cell(double[] p) {

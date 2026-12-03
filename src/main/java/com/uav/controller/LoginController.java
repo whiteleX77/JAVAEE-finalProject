@@ -2,6 +2,7 @@ package com.uav.controller;
 
 import com.uav.common.BizException;
 import com.uav.entity.User;
+import com.uav.service.PlaceService;
 import com.uav.service.UserService;
 import com.uav.service.ZoneService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
@@ -21,6 +23,8 @@ public class LoginController {
     private UserService users;
     @Autowired
     private ZoneService zones;
+    @Autowired
+    private PlaceService places;
 
     @GetMapping("/")
     public String home(@SessionAttribute("user") User user) {
@@ -37,16 +41,51 @@ public class LoginController {
     public String login(@RequestParam("username") String username, @RequestParam("password") String password,
                         HttpServletRequest req, Model model) {
         try {
-            User user = users.login(username.trim(), password);
-            req.getSession();
-            req.changeSessionId();
-            req.getSession().setAttribute("user", user);
+            enter(req, users.login(username.trim(), password));
         } catch (BizException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("username", username);
             return loginPage(model);
         }
         return "redirect:/";
+    }
+
+    @GetMapping("/register")
+    public String registerPage(Model model) {
+        User u = new User();
+        u.setRole("STUDENT");
+        return registerForm(u, model);
+    }
+
+    @PostMapping("/register")
+    public String register(@ModelAttribute User user, @RequestParam(value = "pwd", required = false) String pwd,
+                           @RequestParam(value = "again", required = false) String again, HttpServletRequest req,
+                           Model model, RedirectAttributes ra) {
+        try {
+            user.setId(null);
+            users.register(user, pwd, again);
+            enter(req, users.login(user.getUsername(), pwd));
+        } catch (BizException e) {
+            model.addAttribute("error", e.getMessage());
+            return registerForm(user, model);
+        }
+        ra.addFlashAttribute("msg", "注册成功，已经登录。以后用账号 " + user.getUsername() + " 登录");
+        return "redirect:/me";
+    }
+
+    private String registerForm(User u, Model model) {
+        model.addAttribute("u", u);
+        model.addAttribute("admin", users.contact());
+        model.addAttribute("studentPlaces", places.targets("STUDENT"));
+        model.addAttribute("teacherPlaces", places.targets("TEACHER"));
+        model.addAttribute("zones", zones.enabled());
+        return "register";
+    }
+
+    private static void enter(HttpServletRequest req, User user) {
+        req.getSession();
+        req.changeSessionId();
+        req.getSession().setAttribute("user", user);
     }
 
     @GetMapping("/logout")

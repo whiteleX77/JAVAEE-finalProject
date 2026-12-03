@@ -23,8 +23,8 @@
     <c:forEach items="${steps}" var="s" varStatus="st"><c:if test="${s == o.status}"><c:set var="at" value="${st.index}"/></c:if></c:forEach>
     <c:if test="${at >= 0}">
         <ol class="steps">
-            <c:forEach items="${['已提交', '已受理', '已派机', '配送中', '已送达', '已签收']}" var="name" varStatus="st">
-                <li class="${st.index < at ? 'past' : st.index == at ? 'now' : ''}">${name}</li>
+            <c:forEach items="${['已提交', '已受理', '待起飞', '配送中', '已送达', '已签收']}" var="name" varStatus="st">
+                <li class="${st.index < at || o.status == 'DONE' ? 'past' : st.index == at ? 'now' : ''}">${name}</li>
             </c:forEach>
         </ol>
     </c:if>
@@ -76,7 +76,7 @@
                                 <label for="s${6 - n}" title="${6 - n} 星">★</label>
                             </c:forEach>
                         </span>
-                        <input type="text" name="comment" maxlength="255" placeholder="说说哪里好、哪里要改进（可不填）">
+                        <input type="text" name="comment" maxlength="255" aria-label="评价内容" placeholder="说说哪里好、哪里要改进（可不填）">
                         <button class="btn" type="submit">提交评价</button>
                     </form>
                 </c:otherwise>

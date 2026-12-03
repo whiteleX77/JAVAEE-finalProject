@@ -12,7 +12,17 @@
     <div class="head">
         <h1>用户</h1>
         <span class="count num">${page.total} 个账号</span>
-        <div class="actions"><a class="btn" href="${ctx}/users/new">新建账号</a></div>
+        <div class="actions">
+            <c:url var="eye" value="/users">
+                <c:param name="kw" value="${kw}"/>
+                <c:param name="role" value="${role}"/>
+                <c:param name="enabled" value="${enabled}"/>
+                <c:param name="page" value="${page.pageNum}"/>
+                <c:if test="${!show}"><c:param name="show" value="true"/></c:if>
+            </c:url>
+            <a class="btn ghost" href="${eye}">${show ? '隐藏密码' : '显示密码'}</a>
+            <a class="btn" href="${ctx}/users/new">新建账号</a>
+        </div>
     </div>
 
     <form class="filters" method="get" action="${ctx}/users">
@@ -25,7 +35,9 @@
             <select name="role">
                 <option value="">全部角色</option>
                 <option value="ADMIN" ${role == 'ADMIN' ? 'selected' : ''}>管理员</option>
-                <option value="OPERATOR" ${role == 'OPERATOR' ? 'selected' : ''}>操作员</option>
+                <option value="OPERATOR" ${role == 'OPERATOR' ? 'selected' : ''}>值班员</option>
+                <option value="TEACHER" ${role == 'TEACHER' ? 'selected' : ''}>教师</option>
+                <option value="STUDENT" ${role == 'STUDENT' ? 'selected' : ''}>学生</option>
             </select>
         </label>
         <label class="field">
@@ -45,16 +57,32 @@
 
     <div class="strips">
         <div class="strip ustrip cap">
-            <span class="band"></span><span>账号</span><span>姓名</span><span>角色</span><span>手机</span>
+            <span class="band"></span><span>账号</span><span>密码</span><span>姓名</span><span>角色</span><span>手机</span>
             <span>创建日期</span><span>状态</span><span></span>
         </div>
         <c:forEach items="${page.list}" var="u">
             <div class="strip ustrip ${u.admin ? 'role-admin' : ''} ${u.enabled ? '' : 'closed'}">
                 <span class="band"></span>
                 <span class="code"><c:out value="${u.username}"/></span>
+                <span class="num">
+                    <c:choose>
+                        <c:when test="${u.admin}"><span class="muted">管理员不显示</span></c:when>
+                        <c:when test="${show}"><c:out value="${plain[u.id]}"/></c:when>
+                        <c:otherwise><span class="muted">••••••</span></c:otherwise>
+                    </c:choose>
+                </span>
                 <span><c:out value="${u.realName}"/><c:if test="${u.id == sessionScope.user.id}"><span
                         class="sub">当前登录</span></c:if></span>
-                <span>${u.roleName}</span>
+                <span>${u.roleName}${u.pending ? '，待核对' : ''}<c:choose>
+                    <c:when test="${u.pending}">
+                        <form method="post" action="${ctx}/users/${u.id}/verify">
+                            <button class="btn sm ghost" type="submit">核对通过</button>
+                        </form>
+                    </c:when>
+                    <c:when test="${not empty u.dept || not empty u.placeName}">
+                        <span class="sub"><c:out value="${empty u.dept ? u.placeName : u.dept}"/></span>
+                    </c:when>
+                </c:choose></span>
                 <span class="num muted"><c:out value="${empty u.phone ? '未填' : u.phone}"/></span>
                 <span class="num muted"><fmt:formatDate value="${u.createdAt}" pattern="yyyy-MM-dd"/></span>
                 <span class="state">${u.enabled ? '启用' : '停用'}</span>
@@ -62,7 +90,11 @@
                     <a href="${ctx}/users/${u.id}/edit">编辑</a>
                     <c:if test="${u.id != sessionScope.user.id}">
                         <form method="post" action="${ctx}/users/${u.id}/toggle">
-                            <button class="link-btn ${u.enabled ? 'danger' : ''}" type="submit">${u.enabled ? '停用' : '启用'}</button>
+                            <button class="link-btn" type="submit">${u.enabled ? '停用' : '启用'}</button>
+                        </form>
+                        <form method="post" action="${ctx}/users/${u.id}/delete"
+                              onsubmit="return confirm('删除账号 ${u.username}？删除后不能登录，历史单据里保留姓名。')">
+                            <button class="link-btn danger" type="submit">删除</button>
                         </form>
                     </c:if>
                 </span>
@@ -79,6 +111,7 @@
                     <c:param name="role" value="${role}"/>
                     <c:param name="enabled" value="${enabled}"/>
                     <c:param name="page" value="${n}"/>
+                    <c:if test="${show}"><c:param name="show" value="true"/></c:if>
                 </c:url>
                 <c:choose>
                     <c:when test="${n == page.pageNum}"><span class="cur">${n}</span></c:when>

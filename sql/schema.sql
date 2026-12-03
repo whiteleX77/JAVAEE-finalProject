@@ -19,12 +19,15 @@ CREATE TABLE sys_user (
     username   VARCHAR(32) NOT NULL UNIQUE,
     password   CHAR(32)    NOT NULL,
     salt       CHAR(8)     NOT NULL,
+    pwd_sealed VARCHAR(255),
     real_name  VARCHAR(32) NOT NULL,
     role       VARCHAR(16) NOT NULL,
     phone      VARCHAR(20),
     dept       VARCHAR(16),
     place_id   INT,
     enabled    TINYINT     NOT NULL DEFAULT 1,
+    verified   TINYINT     NOT NULL DEFAULT 1,
+    deleted    TINYINT     NOT NULL DEFAULT 0,
     created_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_user_place FOREIGN KEY (place_id) REFERENCES place (id),
     CONSTRAINT ck_user_role CHECK (role IN ('ADMIN', 'OPERATOR', 'TEACHER', 'STUDENT')),
@@ -279,6 +282,7 @@ CREATE TABLE service_order (
     finding_id   INT,
     staff_id     INT,
     postponed    INT           NOT NULL DEFAULT 0,
+    hold         TINYINT       NOT NULL DEFAULT 0,
     pickup_code  CHAR(4),
     remark       VARCHAR(255),
     note         VARCHAR(255),
@@ -322,6 +326,7 @@ CREATE TABLE notice (
     is_read    TINYINT      NOT NULL DEFAULT 0,
     created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY idx_notice_user (user_id, is_read),
+    KEY idx_notice_link (link),
     CONSTRAINT fk_notice_user FOREIGN KEY (user_id) REFERENCES sys_user (id) ON DELETE CASCADE
 ) COMMENT '站内通知';
 

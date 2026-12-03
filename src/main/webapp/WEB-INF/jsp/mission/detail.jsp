@@ -28,7 +28,7 @@
                 </form>
             </c:if>
             <c:if test="${mission.status == 'PENDING' && mission.type == 'DELIVERY'}">
-                <a class="btn" href="${ctx}/orders/${mission.orderId}">到服务单装货起飞</a>
+                <a class="btn" href="${ctx}/orders/${mission.orderId}">到服务单起飞</a>
             </c:if>
             <c:if test="${mission.status == 'FLYING'}">
                 <a class="btn ghost" href="${ctx}/monitor">看实时大屏</a>

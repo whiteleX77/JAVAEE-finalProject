@@ -1,12 +1,14 @@
 package com.uav.controller;
 
 import com.uav.common.BizException;
+import com.uav.common.Referer;
 import com.uav.entity.ServiceOrder;
 import com.uav.entity.User;
 import com.uav.service.MissionService;
 import com.uav.service.OrderService;
 import com.uav.service.UserService;
 import com.uav.service.ZoneService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -54,13 +56,9 @@ public class OrderController {
         model.addAttribute("o", o);
         model.addAttribute("zones", zones.enabled());
         model.addAttribute("flights", missions.byOrder(id));
-        if ("QUEUED".equals(o.getStatus())) {
+        if ("SUBMITTED".equals(o.getStatus()) || "QUEUED".equals(o.getStatus())) {
             model.addAttribute("ahead", service.ahead(id));
-            try {
-                model.addAttribute("choice", service.preview(id));
-            } catch (BizException e) {
-                model.addAttribute("choiceError", e.getMessage());
-            }
+            model.addAttribute("choice", service.preview(id));
             if (o.getUrgent()) {
                 model.addAttribute("options", service.options(id));
             }
@@ -73,7 +71,7 @@ public class OrderController {
 
     @PostMapping("/{id}/{action:accept|assign|unassign|takeoff}")
     public String act(@PathVariable("id") int id, @PathVariable("action") String action,
-                      @SessionAttribute("user") User user, RedirectAttributes ra) {
+                      @SessionAttribute("user") User user, HttpServletRequest req, RedirectAttributes ra) {
         try {
             switch (action) {
                 case "accept" -> service.accept(id, user);
@@ -81,17 +79,24 @@ public class OrderController {
                 case "unassign" -> service.unassign(id, user);
                 default -> service.takeoff(id, user);
             }
-            ServiceOrder o = service.get(id);
-            ra.addFlashAttribute("msg", switch (action) {
-                case "accept" -> "已受理 " + o.getCode() + "，进入排队";
-                case "assign" -> "已派 " + o.getDroneCode() + "，装好货后点“装货完成，起飞”";
-                case "unassign" -> "已撤回派单，" + o.getCode() + " 重新排队";
-                default -> o.getDroneCode() + " 已起飞，点顶部的“监控”可以看实时飞行";
-            });
+            ra.addFlashAttribute("msg", done(action, service.get(id)));
         } catch (BizException e) {
             ra.addFlashAttribute("error", e.getMessage());
         }
-        return "redirect:/orders/" + id;
+        String from = Referer.local(req, "");
+        return "redirect:" + (from.equals("/orders") || from.startsWith("/orders?") ? from : "/orders/" + id);
+    }
+
+    static String done(String action, ServiceOrder o) {
+        boolean ready = "ASSIGNED".equals(o.getStatus());
+        return switch (action) {
+            case "accept" -> "已受理 " + o.getCode() + (ready
+                    ? "，派了 " + o.getDroneCode() + "。到 " + o.getPickupName() + " 备好货后，在“待起飞”里点起飞"
+                    : "，先排队：" + o.getNote() + "，有空闲配送机会自动派");
+            case "assign" -> "已派 " + o.getDroneCode() + "，到 " + o.getPickupName() + " 备好货后点起飞";
+            case "unassign" -> "已撤回派单，" + o.getCode() + " 等你重新派机";
+            default -> o.getDroneCode() + " 已起飞，送 " + o.getCode() + " 到 " + o.getTargetName() + "，在监控里看实时飞行";
+        };
     }
 
     @PostMapping("/{id}/reject")

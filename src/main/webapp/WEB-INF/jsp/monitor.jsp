@@ -9,6 +9,7 @@
 <c:set var="nav" value="monitor"/>
 <%@ include file="common/nav.jspf" %>
 <main class="monitor">
+    <h1 class="vh">实时监控</h1>
     <section class="live">
         <figure>
             <svg id="live" viewBox="-44 -44 1776 1256" role="img" aria-label="实时飞行地图">
@@ -19,6 +20,7 @@
                     <%@ include file="common/mapdefs.jspf" %>
                     <%@ include file="common/zones.jspf" %>
                     <g id="pads"></g>
+                    <g id="sites"></g>
                     <g id="routes"></g>
                     <g id="trails"></g>
                     <g id="craft"></g>
@@ -33,59 +35,51 @@
                 <span><i class="lg-craft"></i>执行中</span>
                 <span><i class="lg-craft ret"></i>返航中</span>
                 <span><i class="lg-pad"></i>起降点</span>
+                <span><i class="lg-site"></i>待核实上报</span>
             </figcaption>
         </figure>
-        <c:if test="${not empty msg}"><div class="flash toast"><c:out value="${msg}"/></div></c:if>
     </section>
     <aside class="side">
         <header class="side-head">
-            <div class="clock num" id="clock">--:--:--</div>
-            <div class="muted"><span class="num" id="date"></span> 北京时间，<span id="link">每秒刷新</span></div>
-        </header>
-        <div class="panel wind">
-            <svg id="barb" viewBox="-90 -90 180 180" width="84" height="84" aria-hidden="true"></svg>
             <div>
-                <div class="big num"><span id="ws">—</span><small>m/s</small></div>
-                <div id="wdesc" class="muted"></div>
-                <a href="${ctx}/weather">风况与侦察</a>
+                <div class="clock num" id="clock">--:--:--</div>
+                <div class="muted"><span class="num" id="date"></span> 北京时间<br><span id="link">每秒刷新</span></div>
             </div>
-        </div>
-        <div class="counts four">
+            <a class="wind" href="${ctx}/weather" title="风况与侦察">
+                <svg id="barb" viewBox="-90 -90 180 180" width="72" height="72" aria-hidden="true"></svg>
+                <span><span class="big num"><span id="ws">—</span><small>m/s</small></span><span id="wdesc"
+                        class="muted"></span></span>
+            </a>
+        </header>
+        <div class="counts five">
             <a href="${ctx}/missions?status=FLYING"><span class="num" id="nfly">0</span>在飞架次</a>
+            <a href="${ctx}/missions?status=PENDING"><span class="num" id="ntake">0</span>待起飞</a>
+            <a href="${ctx}/orders?status=WAIT&amp;dept="><span class="num" id="norder">0</span>待派服务单</a>
+            <a href="${ctx}/findings?source=PUBLIC&amp;status=OPEN"><span class="num" id="nreport">0</span>待核实上报</a>
             <a href="${ctx}/alerts?status=OPEN"><span class="num" id="nalert">0</span>未处理告警</a>
-            <a href="${ctx}/orders?status=QUEUED&amp;dept="><span class="num" id="nqueue">0</span>待配送</a>
-            <a href="${ctx}/findings?source=PUBLIC&amp;status=NEW"><span class="num" id="nreport">0</span>待核实上报</a>
         </div>
         <div class="panel">
             <h2>在飞架次</h2>
             <div id="flights"><p class="muted">现在没有执行中的任务。</p></div>
         </div>
         <div class="panel">
+            <h2>待起飞</h2>
+            <div id="takeoffs" class="todos"></div>
+        </div>
+        <div class="panel">
+            <h2>待派服务单</h2>
+            <div id="orders" class="todos"></div>
+        </div>
+        <div class="panel">
+            <h2>待核实上报</h2>
+            <div id="reports" class="todos"></div>
+        </div>
+        <div class="panel">
             <h2>未处理告警</h2>
             <ul id="alerts" class="alist"></ul>
             <a href="${ctx}/alerts?status=OPEN">去处理</a>
         </div>
-        <div class="panel">
-            <h2>待起飞</h2>
-            <c:forEach items="${pending}" var="m">
-                <div class="pend">
-                    <a class="num" href="${ctx}/missions/${m.id}">${m.code}</a>
-                    <span><span class="type-tag ty-${m.type}">${m.typeName}</span><c:out value="${m.name}"/>，${m.droneCode}</span>
-                    <c:choose>
-                        <c:when test="${m.type == 'DELIVERY'}">
-                            <a href="${ctx}/orders/${m.orderId}">装货起飞</a>
-                        </c:when>
-                        <c:otherwise>
-                            <form method="post" action="${ctx}/missions/${m.id}/start">
-                                <button class="link-btn" type="submit">派发</button>
-                            </form>
-                        </c:otherwise>
-                    </c:choose>
-                </div>
-            </c:forEach>
-            <c:if test="${empty pending}"><p class="muted">没有待起飞的任务。</p></c:if>
-        </div>
-        <div class="panel">
+        <div class="panel" id="faults" hidden>
             <h2>故障注入</h2>
             <p class="muted">演示用：对选中的架次注入故障，看告警、返航和投放检查是否按规则触发。</p>
             <select id="target" aria-label="选择架次"></select>

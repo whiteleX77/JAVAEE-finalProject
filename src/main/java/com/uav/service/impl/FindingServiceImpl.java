@@ -105,18 +105,15 @@ public class FindingServiceImpl implements FindingService {
     }
 
     @Override
-    public int countOpen() {
-        return dao.countOpen();
-    }
-
-    @Override
     @Log("上报巡检发现")
+    @Transactional
     public void report(Finding f, MultipartFile photo, int userId) {
         patrol(f);
         f.setSource("DRONE");
         f.setPhoto(photo == null || photo.isEmpty() ? null : files.save(photo));
         f.setReporterId(userId);
         dao.insert(f);
+        notices.toDept(f.getDept(), "新的巡检发现：" + f.getCategory() + "，" + f.getDescription(), "/findings/" + f.getId());
     }
 
     @Override
@@ -168,7 +165,7 @@ public class FindingServiceImpl implements FindingService {
         if (step == null) {
             throw new BizException("未知操作：" + action);
         }
-        Finding f = own(id, staff);
+        Finding f = take(id, staff);
         if ("start".equals(action) && f.isPublic()) {
             throw new BizException("师生上报的问题要先核实，再开始处理");
         }
@@ -178,9 +175,17 @@ public class FindingServiceImpl implements FindingService {
         if (dao.move(id, step[0], step[1], note) == 0) {
             throw new BizException("这条记录当前是" + f.getStatusName() + "，不能进行这个操作");
         }
-        if ("done".equals(action) && f.isPublic()) {
-            notices.send(f.getReporterId(), "你上报的" + f.getCategory() + "已处理完：" + note.trim() + "。欢迎评价",
-                    "/me/reports/" + id);
+        if ("done".equals(action)) {
+            notices.toAdmins(f.getDept() + "处理完了 #" + id + " " + f.getCategory() + "，请复核：" + note.trim(),
+                    "/findings/" + id);
+            if (f.isPublic()) {
+                notices.send(f.getReporterId(), "你上报的" + f.getCategory() + "已处理完：" + note.trim() + "。欢迎评价",
+                        "/me/reports/" + id);
+            }
+        }
+        if ("reject".equals(action)) {
+            notices.toDept(f.getDept(), "#" + id + " " + f.getCategory() + " 复核没通过，退回重做：" + note.trim(),
+                    "/findings/" + id);
         }
     }
 
@@ -188,7 +193,7 @@ public class FindingServiceImpl implements FindingService {
     @Log("派无人机核实")
     @Transactional
     public Mission verify(int id, User staff) {
-        Finding f = own(id, staff);
+        Finding f = take(id, staff);
         if (!f.isPublic() || !"NEW".equals(f.getStatus())) {
             throw new BizException("只有待核实的师生上报可以派无人机核实");
         }
@@ -236,7 +241,7 @@ public class FindingServiceImpl implements FindingService {
     @Log("核实上报")
     @Transactional
     public void judge(int id, boolean real, String note, User staff) {
-        Finding f = own(id, staff);
+        Finding f = take(id, staff);
         Checks.text(note, 255, "请写一句核实说明，最多 255 个字，上报人会看到");
         if (dao.judge(id, real, real && SERIOUS.contains(f.getCategory()), note.trim()) == 0) {
             throw new BizException("这条上报当前是" + f.getStatusName() + "，不用再核实");
@@ -249,7 +254,7 @@ public class FindingServiceImpl implements FindingService {
     @Log("派送急救物资")
     @Transactional
     public ServiceOrder aid(int id, String category, User staff) {
-        Finding f = own(id, staff);
+        Finding f = take(id, staff);
         if (!"人员受伤".equals(f.getCategory())) {
             throw new BizException("只有人员受伤的上报可以派送急救包或 AED");
         }
@@ -287,11 +292,12 @@ public class FindingServiceImpl implements FindingService {
                 "/findings/" + f.getId());
     }
 
-    private Finding own(int id, User staff) {
+    private Finding take(int id, User staff) {
         Finding f = get(id);
         if (!staff.isAdmin() && !("OPERATOR".equals(staff.getRole()) && f.getDept().equals(staff.getDept()))) {
             throw new BizException("这条上报归" + f.getDept() + "处理，你没有权限操作");
         }
+        notices.seen(null, "/findings/" + id);
         return f;
     }
 

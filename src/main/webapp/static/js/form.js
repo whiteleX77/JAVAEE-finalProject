@@ -8,7 +8,14 @@ document.addEventListener('submit', function (e) {
         return;
     }
     form.dataset.busy = '1';
+    var by = e.submitter;
+    if (by && by.dataset.wait) {
+        by.dataset.text = by.textContent;
+    }
     setTimeout(function () {
+        if (by && by.dataset.wait) {
+            by.textContent = by.dataset.wait;
+        }
         form.querySelectorAll('button').forEach(function (b) {
             b.disabled = true;
         });
@@ -23,6 +30,9 @@ addEventListener('pageshow', function (e) {
         delete form.dataset.busy;
         form.querySelectorAll('button').forEach(function (b) {
             b.disabled = false;
+            if (b.dataset.text) {
+                b.textContent = b.dataset.text;
+            }
         });
     });
 });

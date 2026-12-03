@@ -45,6 +45,7 @@
                 </label>
                 <button class="btn" type="submit">登录</button>
             </form>
+            <p class="sign-note">没有账号？<a href="${ctx}/register">学生、教师注册</a></p>
             <p class="muted sign-note">师生登录后可以申请配送、上报问题。值班员和管理员登录后进入调度台。</p>
         </div>
     </section>

@@ -18,7 +18,6 @@ public class MonitorController {
     public String monitor(Model model) {
         model.addAttribute("zones", zones.enabled());
         model.addAttribute("drones", missions.drones());
-        model.addAttribute("pending", missions.page(null, "PENDING", null, null, 1).getList());
         return "monitor";
     }
 }

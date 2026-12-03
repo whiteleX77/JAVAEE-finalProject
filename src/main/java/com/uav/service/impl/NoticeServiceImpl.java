@@ -34,8 +34,25 @@ public class NoticeServiceImpl implements NoticeService {
     }
 
     @Override
+    public void toAdmins(String text, String link) {
+        for (User u : userDao.find(null, "ADMIN", true)) {
+            send(u.getId(), text, link);
+        }
+    }
+
+    @Override
     public List<Notice> mine(int userId) {
         return dao.mine(userId);
+    }
+
+    @Override
+    public List<Notice> fresh(int userId, int after) {
+        return dao.fresh(userId, after);
+    }
+
+    @Override
+    public int lastId(int userId) {
+        return dao.lastId(userId);
     }
 
     @Override
@@ -46,6 +63,14 @@ public class NoticeServiceImpl implements NoticeService {
     @Override
     public void read(int id, int userId) {
         dao.read(id, userId);
+    }
+
+    @Override
+    public void seen(Integer userId, String link) {
+        List<Integer> ids = dao.about(userId, link);
+        if (!ids.isEmpty()) {
+            dao.seen(ids);
+        }
     }
 
     @Override

@@ -22,6 +22,7 @@ public class ServiceOrder {
     private Integer findingId;
     private Integer staffId;
     private Integer postponed;
+    private Boolean hold;
     private String pickupCode;
     private String remark;
     private String note;
@@ -54,7 +55,7 @@ public class ServiceOrder {
         return switch (status) {
             case "SUBMITTED" -> "待受理";
             case "QUEUED" -> "排队中";
-            case "ASSIGNED" -> "已派机";
+            case "ASSIGNED" -> "待起飞";
             case "DELIVERING" -> "配送中";
             case "DELIVERED" -> "已送达";
             case "DONE" -> "已签收";
@@ -222,6 +223,14 @@ public class ServiceOrder {
 
     public void setPostponed(Integer postponed) {
         this.postponed = postponed;
+    }
+
+    public Boolean getHold() {
+        return hold;
+    }
+
+    public void setHold(Boolean hold) {
+        this.hold = hold;
     }
 
     public String getPickupCode() {

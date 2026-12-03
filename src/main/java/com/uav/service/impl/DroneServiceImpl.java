@@ -62,6 +62,27 @@ public class DroneServiceImpl implements DroneService {
     @Log("保存无人机")
     @Transactional
     public void save(Drone d, MultipartFile photo) {
+        check(d);
+        if (dao.countByCode(d.getCode(), d.getId()) > 0) {
+            throw new BizException("编号 " + d.getCode() + " 已被使用");
+        }
+        if (dao.countBySn(d.getSn(), d.getId()) > 0) {
+            throw new BizException("序列号 " + d.getSn() + " 已经登记过");
+        }
+        if (d.getId() != null && Set.of("FLYING", "RESERVED").contains(get(d.getId()).getStatus())) {
+            throw new BizException(d.getCode() + " 正在执行任务或已派单，结束后再修改");
+        }
+        if (photo != null && !photo.isEmpty()) {
+            d.setPhoto(files.save(photo));
+        }
+        if (d.getId() == null) {
+            dao.insert(d);
+        } else {
+            dao.update(d);
+        }
+    }
+
+    private void check(Drone d) {
         if (Checks.blank(d.getCode()) || Checks.blank(d.getSn()) || d.getModelId() == null
                 || d.getHomeLng() == null || d.getHomeLat() == null) {
             throw new BizException("编号、序列号、机型和起降点都要填写");
@@ -79,7 +100,8 @@ public class DroneServiceImpl implements DroneService {
         if (!"SIM".equals(d.getLink()) && !d.isDevice()) {
             throw new BizException("接入方式只能选模拟器或机载设备");
         }
-        if (Checks.blank(d.getDuties()) || !List.of("PATROL", "DELIVERY", "SCOUT").containsAll(List.of(d.getDuties().split(",")))) {
+        if (Checks.blank(d.getDuties())
+                || !Set.of("PATROL", "DELIVERY", "SCOUT").containsAll(List.of(d.getDuties().split(",")))) {
             throw new BizException("至少选一项职能：巡检、配送或气象侦察");
         }
         DroneModel model = modelDao.all().stream().filter(m -> m.getId().equals(d.getModelId())).findFirst()
@@ -90,25 +112,8 @@ public class DroneServiceImpl implements DroneService {
         if (d.can("DELIVERY") && d.isDevice()) {
             throw new BizException("机载设备接入的无人机暂不承担配送");
         }
-        if (dao.countByCode(d.getCode(), d.getId()) > 0) {
-            throw new BizException("编号 " + d.getCode() + " 已被使用");
-        }
-        if (dao.countBySn(d.getSn(), d.getId()) > 0) {
-            throw new BizException("序列号 " + d.getSn() + " 已经登记过");
-        }
         if (d.getBatteryCycles() == null) {
             d.setBatteryCycles(0);
-        }
-        if (d.getId() != null && Set.of("FLYING", "RESERVED").contains(get(d.getId()).getStatus())) {
-            throw new BizException(d.getCode() + " 正在执行任务或已派单，结束后再修改");
-        }
-        if (photo != null && !photo.isEmpty()) {
-            d.setPhoto(files.save(photo));
-        }
-        if (d.getId() == null) {
-            dao.insert(d);
-        } else {
-            dao.update(d);
         }
     }
 

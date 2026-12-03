@@ -14,7 +14,7 @@ public interface FindingDao {
 
     Finding byVerify(int missionId);
 
-    int countOpen();
+    int countOpen(@Param("dept") String dept);
 
     int insert(Finding f);
 

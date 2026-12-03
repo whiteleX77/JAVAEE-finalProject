@@ -6,7 +6,7 @@
     <sql id="cols">
         SELECT o.id, o.code, o.user_id, o.category, o.item, o.weight_g, o.pickup_id, o.place_id,
                COALESCE(o.target_lng, pl.lng) target_lng, COALESCE(o.target_lat, pl.lat) target_lat,
-               o.urgent, o.dept, o.status, o.mission_id, o.finding_id, o.staff_id, o.postponed, o.pickup_code,
+               o.urgent, o.dept, o.status, o.mission_id, o.finding_id, o.staff_id, o.postponed, o.hold, o.pickup_code,
                o.remark, o.note, o.created_at, o.accepted_at, o.assigned_at, o.delivered_at, o.received_at,
                u.real_name user_name, u.role user_role, u.phone, pl.name place_name, pk.name pickup_name,
                pk.lng pickup_lng, pk.lat pickup_lat,
@@ -22,21 +22,28 @@
                  LEFT JOIN rating r ON r.order_id = o.id
     </sql>
 
+    <sql id="wait">o.status IN ('SUBMITTED', 'QUEUED')</sql>
+
+    <sql id="todo">o.status IN ('SUBMITTED', 'QUEUED', 'ASSIGNED')</sql>
+
     <sql id="live">o.status IN ('SUBMITTED', 'QUEUED', 'ASSIGNED', 'DELIVERING', 'DELIVERED')</sql>
 
     <select id="find" resultType="ServiceOrder">
         <include refid="cols"/>
         <where>
-            <if test="status != null and status != ''">AND o.status = #{status}</if>
+            <choose>
+                <when test="status == 'WAIT'">AND <include refid="wait"/></when>
+                <when test="status == 'TODO'">AND <include refid="todo"/></when>
+                <when test="status != null and status != ''">AND o.status = #{status}</when>
+            </choose>
             <if test="category != null and category != ''">AND o.category = #{category}</if>
             <if test="dept != null and dept != ''">AND o.dept = #{dept}</if>
             <if test="kw != null and kw != ''">
                 AND (o.code LIKE CONCAT('%', #{kw}, '%') OR u.real_name LIKE CONCAT('%', #{kw}, '%'))
             </if>
         </where>
-        ORDER BY <include refid="live"/> DESC,
+        ORDER BY <include refid="live"/> DESC, IF(<include refid="todo"/>, o.urgent, 0) DESC,
                  FIELD(o.status, 'SUBMITTED', 'QUEUED', 'ASSIGNED', 'DELIVERING', 'DELIVERED'),
-                 IF(<include refid="live"/>, o.urgent, 0) DESC,
                  IF(<include refid="live"/>, o.postponed, 0) DESC,
                  IF(<include refid="live"/>, o.created_at, NULL), o.created_at DESC, o.id DESC
     </select>
@@ -77,8 +84,16 @@
                   OR x.created_at = o.created_at AND x.id &lt; o.id)))
     </select>
 
-    <select id="countByStatus" resultType="int">
-        SELECT COUNT(*) FROM service_order WHERE status = #{status}
+    <select id="waiting" resultType="int">
+        SELECT id FROM service_order
+        WHERE status = 'QUEUED' AND hold = 0
+        ORDER BY urgent DESC, postponed DESC, created_at, id LIMIT 10
+    </select>
+
+    <select id="countTodo" resultType="int">
+        SELECT COUNT(*) FROM service_order o
+        WHERE <include refid="todo"/>
+        <if test="dept != null">AND o.dept = #{dept}</if>
     </select>
 
     <select id="lastSeq" resultType="int">
@@ -106,8 +121,9 @@
     </update>
 
     <update id="assign">
-        UPDATE service_order SET status = 'ASSIGNED', mission_id = #{missionId}, pickup_code = #{code},
-                                 assigned_at = NOW()
+        UPDATE service_order
+        SET status = 'ASSIGNED', mission_id = #{missionId}, pickup_code = #{code}, hold = 0, assigned_at = NOW(),
+            note = IF(postponed = 0, NULL, note)
         WHERE id = #{id} AND status = 'QUEUED'
     </update>
 
@@ -122,13 +138,19 @@
     <update id="requeue">
         UPDATE service_order
         SET status = 'QUEUED', mission_id = NULL, pickup_code = NULL, assigned_at = NULL,
-            postponed = postponed + 1, note = #{note}
+            postponed = postponed + 1, hold = #{hold}, note = #{note}
         WHERE id = #{id} AND status IN ('ASSIGNED', 'DELIVERING')
     </update>
 
     <update id="unassign">
-        UPDATE service_order SET status = 'QUEUED', mission_id = NULL, pickup_code = NULL, assigned_at = NULL
+        UPDATE service_order
+        SET status = 'QUEUED', mission_id = NULL, pickup_code = NULL, assigned_at = NULL, hold = 1,
+            note = '派单已撤回，等值班员重新派机'
         WHERE id = #{id} AND status = 'ASSIGNED'
+    </update>
+
+    <update id="note">
+        UPDATE service_order SET note = #{note} WHERE id = #{id}
     </update>
 
     <update id="receive">

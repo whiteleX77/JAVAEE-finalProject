@@ -21,7 +21,9 @@ public interface OrderDao {
 
     int ahead(int id);
 
-    int countByStatus(String status);
+    List<Integer> waiting();
+
+    int countTodo(@Param("dept") String dept);
 
     int lastSeq(String prefix);
 
@@ -37,9 +39,11 @@ public interface OrderDao {
 
     int delivered(int id);
 
-    int requeue(@Param("id") int id, @Param("note") String note);
+    int requeue(@Param("id") int id, @Param("hold") boolean hold, @Param("note") String note);
 
     int unassign(int id);
+
+    int note(@Param("id") int id, @Param("note") String note);
 
     int receive(@Param("id") int id, @Param("userId") int userId);
 

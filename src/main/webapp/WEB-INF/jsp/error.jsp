@@ -7,7 +7,7 @@
 </head>
 <body>
 <main class="error-page">
-    <div class="status num">${status}</div>
+    <h1 class="status num">${status}</h1>
     <p><c:out value="${msg}"/></p>
     <a class="btn ghost" href="${ctx}/">回到首页</a>
 </main>

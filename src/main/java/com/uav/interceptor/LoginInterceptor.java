@@ -2,6 +2,7 @@ package com.uav.interceptor;
 
 import com.uav.entity.User;
 import com.uav.service.NoticeService;
+import com.uav.service.TodoService;
 import com.uav.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,12 +14,15 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import java.util.Set;
 
 public class LoginInterceptor implements HandlerInterceptor {
-    private static final Set<String> OPEN = Set.of("/", "/password", "/logout", "/notices", "/notices/read");
+    private static final Set<String> OPEN = Set.of("/", "/password", "/logout", "/notices", "/notices/poll",
+            "/notices/read");
 
     @Autowired
     private UserService users;
     @Autowired
     private NoticeService notices;
+    @Autowired
+    private TodoService todos;
 
     @Override
     public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) throws Exception {
@@ -47,7 +51,14 @@ public class LoginInterceptor implements HandlerInterceptor {
             return false;
         }
         if (!isAjax(req)) {
+            if ("GET".equals(req.getMethod()) && path.matches(".+/[0-9]+")) {
+                notices.seen(user.getId(), path);
+            }
             req.setAttribute("unread", notices.unread(user.getId()));
+            if (user.isStaff()) {
+                req.setAttribute("todoOrders", todos.countOrders(user));
+                req.setAttribute("todoReports", todos.countReports(user));
+            }
         }
         if (handler instanceof HandlerMethod hm && !user.isAdmin()
                 && (hm.hasMethodAnnotation(Admin.class) || hm.getBeanType().isAnnotationPresent(Admin.class))) {

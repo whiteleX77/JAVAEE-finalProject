@@ -75,8 +75,17 @@
                         <p class="muted">这张单归${o.dept}处理，你可以查看，不能操作。</p>
                     </c:when>
                     <c:when test="${o.status == 'SUBMITTED'}">
+                        <c:choose>
+                            <c:when test="${not empty choice.drone}">
+                                <p>受理后派 <strong>${choice.drone.code}</strong>（${choice.drone.model.name}），约 ${choice.risk.minutes} 分钟，风扰评估：
+                                    <span class="verdict ${choice.risk.verdict == '可飞' ? 'v-ok' : 'v-caution'}">${choice.risk.verdict}</span></p>
+                            </c:when>
+                            <c:otherwise>
+                                <p class="muted">现在派不出：<c:out value="${choice.why}"/>。受理后先排队，有空闲配送机会自动派。</p>
+                            </c:otherwise>
+                        </c:choose>
                         <form method="post" action="${ctx}/orders/${o.id}/accept">
-                            <button class="btn" type="submit">受理</button>
+                            <button class="btn" type="submit" data-wait="正在选机">受理</button>
                         </form>
                         <form method="post" action="${ctx}/orders/${o.id}/reject">
                             <input type="text" name="note" placeholder="不受理的原因，如：这款药需要医生面诊" required
@@ -85,22 +94,22 @@
                         </form>
                     </c:when>
                     <c:when test="${o.status == 'QUEUED'}">
-                        <p class="muted">排队中，${ahead == 0 ? '前面没有其他单' : '前面还有 ' += ahead += ' 单'}。</p>
+                        <p class="muted">排队中，${ahead == 0 ? '前面没有其他单' : '前面还有 ' += ahead += ' 单'}。${o.hold
+                                ? '这张单等你重新派机，不会自动派。' : '有空闲配送机会自动派。'}</p>
                         <c:choose>
                             <c:when test="${not empty choice.drone}">
-                                <p>将派 <strong>${choice.drone.code}</strong>（${choice.drone.model.name}），
-                                    约 ${choice.risk.minutes} 分钟，风扰评估：
+                                <p>将派 <strong>${choice.drone.code}</strong>（${choice.drone.model.name}），约 ${choice.risk.minutes} 分钟，风扰评估：
                                     <span class="verdict ${choice.risk.verdict == '可飞' ? 'v-ok' : 'v-caution'}">${choice.risk.verdict}</span></p>
                                 <p class="muted"><c:out value="${choice.risk.windNote}"/></p>
                                 <c:forEach items="${choice.risk.reasons}" var="why">
                                     <p class="muted">· <c:out value="${why}"/></p>
                                 </c:forEach>
                                 <form method="post" action="${ctx}/orders/${o.id}/assign">
-                                    <button class="btn" type="submit">派机</button>
+                                    <button class="btn" type="submit" data-wait="正在选机">派机</button>
                                 </form>
                             </c:when>
                             <c:otherwise>
-                                <div class="flash err"><c:out value="${empty choice ? choiceError : choice.why}"/></div>
+                                <div class="flash err"><c:out value="${choice.why}"/></div>
                                 <c:forEach items="${choice.notes}" var="x"><p class="muted">· <c:out value="${x}"/></p></c:forEach>
                             </c:otherwise>
                         </c:choose>
@@ -108,7 +117,7 @@
                             <h2 class="sec">紧急改派</h2>
                             <c:choose>
                                 <c:when test="${empty options}">
-                                    <p class="muted">没有可以顺延的普通单（只能顺延已派机、还没起飞的普通单，在飞的配送不打断）。</p>
+                                    <p class="muted">没有可以顺延的普通单（只能顺延待起飞的普通单，在飞的配送不打断）。</p>
                                 </c:when>
                                 <c:otherwise>
                                     <form method="post" action="${ctx}/orders/${o.id}/preempt" class="preempt"
@@ -121,7 +130,7 @@
                                                 <span class="num">${x.drone.code} 改送这单约 ${x.risk.minutes} 分钟</span>
                                             </label>
                                         </c:forEach>
-                                        <textarea name="reason" rows="2" maxlength="200" required
+                                        <textarea name="reason" rows="2" maxlength="200" required aria-label="改派说明"
                                                   placeholder="先打电话和被顺延单子的值班员沟通，写明和谁沟通、为什么改派"></textarea>
                                         <button class="btn" type="submit">顺延这单，改派给急救单</button>
                                     </form>
@@ -135,12 +144,12 @@
                         </form>
                     </c:when>
                     <c:when test="${o.status == 'ASSIGNED'}">
-                        <p>${o.droneCode} 已派单，在 <c:out value="${o.pickupName}"/> 装好货后起飞。</p>
+                        <p>${o.droneCode} 已派单，在 <c:out value="${o.pickupName}"/> 备好货后起飞，无人机到取货点落地装货。</p>
                         <form method="post" action="${ctx}/orders/${o.id}/takeoff">
-                            <button class="btn" type="submit">装货完成，起飞</button>
+                            <button class="btn" type="submit" data-wait="正在起飞">备好货，起飞</button>
                         </form>
                         <form method="post" action="${ctx}/orders/${o.id}/unassign"
-                              onsubmit="return confirm('撤回派单，${o.code} 重新排队？')">
+                              onsubmit="return confirm('撤回派单？${o.code} 会等你重新派机。')">
                             <button class="btn ghost" type="submit">撤回派单</button>
                         </form>
                     </c:when>

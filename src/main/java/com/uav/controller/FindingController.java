@@ -130,7 +130,7 @@ public class FindingController {
         try {
             ServiceOrder o = service.aid(id, category, user);
             ra.addFlashAttribute("msg", "ASSIGNED".equals(o.getStatus())
-                    ? "已生成急救单 " + o.getCode() + "，" + o.getDroneCode() + " 待装货起飞"
+                    ? "已生成急救单 " + o.getCode() + "，" + o.getDroneCode() + " 待起飞"
                     : "已生成急救单 " + o.getCode() + "，没有空闲配送机，请在服务单页紧急改派");
             return "redirect:/orders/" + o.getId();
         } catch (BizException e) {
@@ -142,8 +142,8 @@ public class FindingController {
     @GetMapping("/{id}/edit")
     public String edit(@PathVariable("id") int id, Model model, RedirectAttributes ra) {
         Finding f = service.get(id);
-        if (!"NEW".equals(f.getStatus())) {
-            ra.addFlashAttribute("error", "这条发现已经开始处理，不能再修改");
+        if (!"NEW".equals(f.getStatus()) || f.isPublic()) {
+            ra.addFlashAttribute("error", "这条记录已经开始处理或是师生上报的，不能再修改");
             return "redirect:/findings/" + id;
         }
         return form(f, model);

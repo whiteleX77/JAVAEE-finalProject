@@ -7,6 +7,15 @@
         SELECT * FROM notice WHERE user_id = #{userId} ORDER BY id DESC LIMIT 50
     </select>
 
+    <select id="fresh" resultType="Notice">
+        SELECT * FROM notice WHERE user_id = #{userId} AND id > #{after} AND is_read = 0
+        ORDER BY id DESC LIMIT 3
+    </select>
+
+    <select id="lastId" resultType="int">
+        SELECT COALESCE(MAX(id), 0) FROM notice WHERE user_id = #{userId}
+    </select>
+
     <select id="unread" resultType="int">
         SELECT COUNT(*) FROM notice WHERE user_id = #{userId} AND is_read = 0
     </select>
@@ -17,6 +26,16 @@
 
     <update id="read">
         UPDATE notice SET is_read = 1 WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <select id="about" resultType="int">
+        SELECT id FROM notice WHERE link = #{link} AND is_read = 0
+        <if test="userId != null">AND user_id = #{userId}</if>
+    </select>
+
+    <update id="seen">
+        UPDATE notice SET is_read = 1 WHERE id IN
+        <foreach collection="ids" item="x" open="(" separator="," close=")">#{x}</foreach>
     </update>
 
     <update id="readAll">

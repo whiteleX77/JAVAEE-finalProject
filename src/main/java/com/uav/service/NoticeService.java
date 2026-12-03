@@ -9,11 +9,19 @@ public interface NoticeService {
 
     void toDept(String dept, String text, String link);
 
+    void toAdmins(String text, String link);
+
     List<Notice> mine(int userId);
+
+    List<Notice> fresh(int userId, int after);
+
+    int lastId(int userId);
 
     int unread(int userId);
 
     void read(int id, int userId);
+
+    void seen(Integer userId, String link);
 
     void readAll(int userId);
 }

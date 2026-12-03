@@ -80,7 +80,7 @@
                     <span>照片</span>
                     <div class="photo">
                         <c:if test="${not empty drone.image}"><img src="${ctx}${drone.image}" alt=""></c:if>
-                        <input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif">
+                        <input type="file" name="file" aria-label="照片" accept="image/png,image/jpeg,image/webp,image/gif">
                     </div>
                 </div>
                 <label class="field wide">

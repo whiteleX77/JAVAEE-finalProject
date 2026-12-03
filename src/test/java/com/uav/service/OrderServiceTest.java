@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.sql.DataSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringJUnitConfig(locations = "classpath:applicationContext.xml")
 @Transactional
 class OrderServiceTest {
+    private static final int ADMIN = 1;
     private static final int GUARD = 2;
     private static final int LOGISTICS = 3;
     private static final int CLINIC = 4;
@@ -35,6 +37,10 @@ class OrderServiceTest {
     private PlaceService places;
     @Autowired
     private DroneService drones;
+    @Autowired
+    private NoticeService notices;
+    @Autowired
+    private TodoService todos;
     @Autowired
     private DataSource dataSource;
 
@@ -60,6 +66,10 @@ class OrderServiceTest {
         return jdbc.queryForObject("SELECT id FROM drone WHERE code = 'UAV-10'", Integer.class);
     }
 
+    private void uav10(String status) {
+        new JdbcTemplate(dataSource).update("UPDATE drone SET status = ? WHERE code = 'UAV-10'", status);
+    }
+
     @Test
     @DisplayName("学生不能申请 AED 和教学资料")
     void teacherOnly() {
@@ -68,22 +78,50 @@ class OrderServiceTest {
     }
 
     @Test
-    @DisplayName("外卖单归后勤处受理，保卫处不能受理")
-    void ownDept() {
+    @DisplayName("外卖单归后勤处，保卫处不能受理；受理后自动选机，出现在待起飞里")
+    void acceptPicksDrone() {
         ServiceOrder o = submit("外卖", STUDENT);
         assertEquals("SUBMITTED", o.getStatus());
         assertThrows(BizException.class, () -> orders.accept(o.getId(), user(GUARD)));
         orders.accept(o.getId(), user(LOGISTICS));
-        assertEquals("QUEUED", orders.get(o.getId()).getStatus());
+        assertEquals("ASSIGNED", orders.get(o.getId()).getStatus());
+        assertTrue(todos.takeoffs(user(LOGISTICS)).stream().anyMatch(t -> t.code().equals(o.getCode()) && t.mine()));
+        assertTrue(todos.takeoffs(user(GUARD)).stream().anyMatch(t -> t.code().equals(o.getCode()) && !t.mine()));
     }
 
     @Test
-    @DisplayName("派机后无人机变成已派单，撤回后恢复空闲，单子重新排队")
+    @DisplayName("没有空闲配送机时受理后排队，有机空出来自动派")
+    void queueGoesByItself() {
+        keepOneDrone();
+        uav10("MAINTAIN");
+        ServiceOrder o = submit("外卖", STUDENT);
+        orders.accept(o.getId(), user(LOGISTICS));
+        assertEquals("QUEUED", orders.get(o.getId()).getStatus());
+        assertEquals("没有空闲的配送无人机", orders.get(o.getId()).getNote());
+        uav10("IDLE");
+        assertTrue(orders.waiting().contains(o.getId()));
+        assertTrue(orders.dispatch(o.getId()));
+        assertEquals("ASSIGNED", orders.get(o.getId()).getStatus());
+    }
+
+    @Test
+    @DisplayName("新的服务单同时通知负责部门的值班员和管理员，其他部门不通知")
+    void notifyAdmin() {
+        int admin = notices.unread(ADMIN);
+        int own = notices.unread(LOGISTICS);
+        int other = notices.unread(GUARD);
+        submit("外卖", STUDENT);
+        assertEquals(admin + 1, notices.unread(ADMIN));
+        assertEquals(own + 1, notices.unread(LOGISTICS));
+        assertEquals(other, notices.unread(GUARD));
+    }
+
+    @Test
+    @DisplayName("派机后无人机变成已派单，撤回后恢复空闲，等值班员重新派机，不自动派")
     void assignAndWithdraw() {
         int drone = keepOneDrone();
         ServiceOrder o = submit("外卖", STUDENT);
         orders.accept(o.getId(), user(LOGISTICS));
-        orders.assign(o.getId(), user(LOGISTICS));
         ServiceOrder assigned = orders.get(o.getId());
         assertEquals("ASSIGNED", assigned.getStatus());
         assertNotNull(assigned.getPickupCode());
@@ -91,6 +129,10 @@ class OrderServiceTest {
         orders.unassign(o.getId(), user(LOGISTICS));
         assertEquals("QUEUED", orders.get(o.getId()).getStatus());
         assertEquals("IDLE", drones.get(drone).getStatus());
+        assertFalse(orders.waiting().contains(o.getId()));
+        assertFalse(orders.dispatch(o.getId()));
+        orders.assign(o.getId(), user(LOGISTICS));
+        assertEquals("ASSIGNED", orders.get(o.getId()).getStatus());
     }
 
     @Test
@@ -99,7 +141,6 @@ class OrderServiceTest {
         int drone = keepOneDrone();
         ServiceOrder food = submit("外卖", STUDENT);
         orders.accept(food.getId(), user(LOGISTICS));
-        orders.assign(food.getId(), user(LOGISTICS));
         ServiceOrder aed = submit("AED", TEACHER);
         assertEquals("QUEUED", aed.getStatus());
         assertTrue(orders.options(aed.getId()).stream().anyMatch(x -> x.order().getId().equals(food.getId())));

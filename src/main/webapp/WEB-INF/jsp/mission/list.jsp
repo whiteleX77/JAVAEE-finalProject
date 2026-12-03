@@ -62,9 +62,9 @@
             <span>计划与实际时间</span><span>里程</span><span>耗电</span><span></span>
         </div>
         <c:forEach items="${page.list}" var="m">
-            <div class="strip mstrip st-${m.status}">
+            <div class="strip mstrip go st-${m.status}">
                 <span class="band"></span>
-                <span><a class="code" href="${ctx}/missions/${m.id}">${m.code}</a></span>
+                <span><a class="code go-link" href="${ctx}/missions/${m.id}">${m.code}</a></span>
                 <span><span class="type-tag ty-${m.type}">${m.typeName}</span><c:out value="${m.name}"/>
                     <span class="sub">${m.droneCode}，${m.modelName}，<c:out value="${m.userName}"/></span></span>
                 <span class="state">${m.statusName}</span>
@@ -79,12 +79,12 @@
                 <span class="num">${empty m.batteryUsed ? '—' : m.batteryUsed.toString().concat('%')}</span>
                 <span class="ops">
                     <c:if test="${m.status == 'PENDING' && m.type == 'DELIVERY'}">
-                        <a href="${ctx}/orders/${m.orderId}">服务单</a>
+                        <a class="btn sm" href="${ctx}/orders/${m.orderId}">去起飞</a>
                     </c:if>
                     <c:if test="${m.status == 'PENDING' && m.type != 'DELIVERY'}">
                         <form method="post" action="${ctx}/missions/${m.id}/start"
                               onsubmit="return confirm('派发 ${m.code}？派发前会按当前风况做风扰评估。')">
-                            <button class="link-btn" type="submit">派发</button>
+                            <button class="btn sm" type="submit" data-wait="派发中">派发</button>
                         </form>
                         <form method="post" action="${ctx}/missions/${m.id}/delete"
                               onsubmit="return confirm('删除 ${m.code}？')">

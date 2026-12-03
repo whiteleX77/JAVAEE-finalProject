@@ -40,11 +40,11 @@
                 <c:otherwise>
                     <div class="field">
                         <span>无人机</span>
-                        <input type="text" value="${fn:escapeXml(m.droneCode)}" disabled>
+                        <input type="text" value="${fn:escapeXml(m.droneCode)}" aria-label="无人机" disabled>
                     </div>
                     <div class="field">
                         <span>类型</span>
-                        <input type="text" value="${m.type}" disabled>
+                        <input type="text" value="${m.type}" aria-label="类型" disabled>
                     </div>
                 </c:otherwise>
             </c:choose>

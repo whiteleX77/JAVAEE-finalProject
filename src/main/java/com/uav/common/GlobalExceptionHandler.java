@@ -4,6 +4,7 @@ import com.uav.interceptor.LoginInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -45,6 +46,11 @@ public class GlobalExceptionHandler {
                                  HttpServletResponse resp) {
         log.log(Level.WARNING, req.getRequestURI(), e);
         return reply(req, resp, 400, "有内容太长，或和已有数据冲突，请检查后重试");
+    }
+
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    public ModelAndView busy(HttpServletRequest req, HttpServletResponse resp) {
+        return reply(req, resp, 409, "刚好有别人在操作同一条数据，请重试");
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

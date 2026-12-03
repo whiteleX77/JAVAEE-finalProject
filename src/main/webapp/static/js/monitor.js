@@ -3,6 +3,8 @@
     var trails = {};
     var seen = null;
     var routesDrawn = '';
+    var drawn = {};
+    var busy = {};
     var quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var today = '';
 
@@ -13,7 +15,7 @@
     function esc(s) {
         var d = document.createElement('div');
         d.textContent = s == null ? '' : s;
-        return d.innerHTML;
+        return d.innerHTML.replace(/"/g, '&quot;');
     }
 
     function drawPads() {
@@ -88,7 +90,7 @@
         return '<div class="fl' + state + '"><div class="fl-top"><strong class="num">' + esc(f.droneCode) + '</strong>'
             + (f.device ? '<span class="tag-dev">真机</span>' : '')
             + '<span class="phase">' + f.phase + '</span></div>'
-            + '<div class="fl-route"><span class="num">' + esc(f.code) + '</span><span class="type-tag ty-' + f.type + '">'
+            + '<div class="fl-route"><a class="num" href="' + ctx + '/missions/' + f.missionId + '">' + esc(f.code) + '</a><span class="type-tag ty-' + f.type + '">'
             + esc(f.typeName) + '</span>' + esc(f.name) + '</div>'
             + '<div class="bat ' + lvl + '"><i style="width:' + Math.max(0, f.battery) + '%"></i></div>'
             + '<dl class="fl-nums num">' + cell('电量', Math.round(f.battery) + '%', lvl === 'crit')
@@ -122,11 +124,68 @@
         });
     }
 
+    function when(s) {
+        return s.slice(0, 10) === today ? s.slice(11, 16) : s.slice(5, 16);
+    }
+
+    function todo(t) {
+        var act = t.mine ? '<a class="btn sm' + (t.label ? '' : ' ghost') + '" href="' + ctx + t.link + '">' + (t.label || '查看') + '</a>'
+            : '<span class="muted">归' + esc(t.dept) + '</span>';
+        if (t.action && t.mine) {
+            act = '<button class="btn sm" type="button" data-act="' + t.action + '"' + (busy[t.action] ? ' disabled' : '') + '>'
+                + (busy[t.action] ? '处理中' : t.label) + '</button>';
+        }
+        return '<div class="todo ty-' + t.type + (t.urgent ? ' urgent' : '') + '"><a href="' + ctx + t.link + '">'
+            + '<span class="td-top"><span class="type-tag ty-' + t.type + '">' + esc(t.tag) + '</span><span class="num">' + t.code
+            + '</span>' + (t.urgent ? '<span class="tag-urgent">紧急</span>' : '') + '<b>' + esc(t.state) + '</b></span>'
+            + '<span class="td-text"><span title="' + esc(t.title) + '">' + esc(t.title) + '</span><small class="num">' + esc(t.sub)
+            + (t.since ? ' ' + when(t.since) : '') + '</small></span></a>' + act + '</div>';
+    }
+
+    function fill(id, list, none) {
+        var key = JSON.stringify(list) + Object.keys(busy) + today;
+        if (drawn[id] === key) {
+            return;
+        }
+        drawn[id] = key;
+        $(id).innerHTML = list.length ? list.map(todo).join('') : '<p class="muted">' + none + '</p>';
+    }
+
+    function drawTodos(d) {
+        $('ntake').textContent = d.takeoffs.length;
+        $('ntake').classList.toggle('on', d.takeoffs.length > 0);
+        $('norder').textContent = d.orders.length;
+        $('norder').classList.toggle('warn', d.orders.length > 0);
+        $('nreport').textContent = d.reports.length;
+        $('nreport').classList.toggle('hot', d.reports.length > 0);
+        fill('takeoffs', d.takeoffs, '没有待起飞的任务。受理服务单后，派到的无人机会出现在这里。');
+        fill('orders', d.orders, '没有待受理或排队的服务单。');
+        fill('reports', d.reports, '没有待核实的师生上报。');
+        var key = JSON.stringify(d.reports);
+        if (drawn.sites !== key) {
+            drawn.sites = key;
+            $('sites').innerHTML = d.reports.map(function (r) {
+                return '<a href="' + ctx + r.link + '"><g class="pin fs-' + r.status + '" transform="translate(' + r.x + ' ' + r.y
+                    + ')"><title>' + esc(r.tag + '，' + r.title) + '</title><path d="M0,0 L-21,-42 A23,23 0 1,1 21,-42 Z"/>'
+                    + (r.urgent ? '<text y="-42" text-anchor="middle">!</text>' : '') + '</g></a>';
+            }).join('');
+        }
+    }
+
+    function say(text, bad) {
+        var d = document.createElement('div');
+        d.className = 'flash toast' + (bad ? ' err' : '');
+        d.textContent = text;
+        document.querySelectorAll('.toast').forEach(function (x) { x.remove(); });
+        document.querySelector('.live').appendChild(d);
+    }
+
     function drawTargets(list) {
+        $('faults').hidden = !list.length;
         var sel = $('target');
         var keep = sel.value;
         sel.innerHTML = list.length ? list.map(function (f) {
-            return '<option value="' + f.missionId + '">' + esc(f.droneCode + '，' + f.code + '，' + f.name) + '</option>';
+            return '<option value="' + f.missionId + '">' + esc(f.droneCode + '，' + f.name) + '</option>';
         }).join('') : '<option value="">没有在飞的架次</option>';
         if (keep && list.some(function (f) { return String(f.missionId) === keep; })) {
             sel.value = keep;
@@ -141,14 +200,12 @@
         drawRoutes(d.flights);
         drawFlights(d.flights);
         drawAlerts(d.alerts, d.openAlerts);
-        $('nqueue').textContent = d.queued;
-        $('nreport').textContent = d.reports;
-        $('nreport').classList.toggle('hot', d.reports > 0);
+        drawTodos(d);
         drawTargets(d.flights);
     }
 
-    function poll() {
-        fetch(ctx + '/api/monitor', {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+    function refresh() {
+        return fetch(ctx + '/api/monitor', {headers: {'X-Requested-With': 'XMLHttpRequest'}})
             .then(function (r) {
                 if (r.status === 401) {
                     location.href = ctx + '/login';
@@ -165,9 +222,31 @@
             .catch(function () {
                 $('link').textContent = '连接中断，正在重试';
                 $('link').classList.add('hot');
-            })
-            .finally(function () { setTimeout(poll, 1000); });
+            });
     }
+
+    function poll() {
+        refresh().finally(function () { setTimeout(poll, 1000); });
+    }
+
+    document.querySelector('.side').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-act]');
+        if (!b || busy[b.dataset.act]) {
+            return;
+        }
+        var url = b.dataset.act;
+        busy[url] = true;
+        b.disabled = true;
+        b.textContent = '处理中';
+        fetch(ctx + '/api' + url, {method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            .then(function (r) { return r.json(); })
+            .then(function (res) { say(res.code === 0 ? res.data : res.msg, res.code !== 0); })
+            .catch(function () { say('没有连上服务器，请重试', true); })
+            .finally(function () {
+                delete busy[url];
+                refresh();
+            });
+    });
 
     document.querySelectorAll('[data-fault]').forEach(function (b) {
         b.addEventListener('click', function () {

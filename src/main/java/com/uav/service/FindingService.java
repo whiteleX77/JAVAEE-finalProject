@@ -30,8 +30,6 @@ public interface FindingService {
 
     Finding get(int id);
 
-    int countOpen();
-
     void report(Finding f, MultipartFile photo, int userId);
 
     void submit(Finding f, MultipartFile photo, User u);

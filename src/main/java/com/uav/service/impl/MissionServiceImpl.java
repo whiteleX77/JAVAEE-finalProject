@@ -4,6 +4,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.uav.aop.Log;
 import com.uav.common.BizException;
+import com.uav.common.Codes;
 import com.uav.common.Geo;
 import com.uav.common.NotFoundException;
 import com.uav.dao.AlertDao;
@@ -58,6 +59,8 @@ public class MissionServiceImpl implements MissionService {
     private AlertDao alertDao;
     @Autowired
     private Assessor assessor;
+    @Autowired
+    private Codes codes;
     @Autowired
     private FlightSimulator simulator;
     @Autowired
@@ -153,7 +156,7 @@ public class MissionServiceImpl implements MissionService {
         m.setType("PATROL");
         m.setTitle(null);
         m.setPath(null);
-        m.setCode(nextCode());
+        m.setCode(codes.next("M", dao::lastSeq));
         m.setUserId(userId);
         dao.insert(m);
     }
@@ -164,7 +167,7 @@ public class MissionServiceImpl implements MissionService {
     public void start(int id, int userId) {
         Mission m = get(id);
         if ("DELIVERY".equals(m.getType())) {
-            throw new BizException(m.getCode() + " 是配送任务，请在服务单里装货起飞");
+            throw new BizException(m.getCode() + " 是配送任务，备好货后在服务单里起飞");
         }
         if ("VERIFY".equals(m.getType())) {
             throw new BizException(m.getCode() + " 是核实任务，派机时已经起飞");
@@ -213,7 +216,7 @@ public class MissionServiceImpl implements MissionService {
         m.setDroneId(d.getId());
         m.setUserId(userId);
         m.setPlanTime(new Date());
-        m.setCode(nextCode());
+        m.setCode(codes.next("M", dao::lastSeq));
         dao.insert(m);
         return m.getId();
     }
@@ -294,7 +297,7 @@ public class MissionServiceImpl implements MissionService {
         m.setDroneId(pick.getId());
         m.setUserId(userId);
         m.setPlanTime(new Date());
-        m.setCode(nextCode());
+        m.setCode(codes.next("M", dao::lastSeq));
         dao.insert(m);
         launch(m.getId(), userId);
         return get(m.getId());
@@ -347,10 +350,5 @@ public class MissionServiceImpl implements MissionService {
 
     private static double r1(double v) {
         return Math.round(v * 10) / 10.0;
-    }
-
-    private String nextCode() {
-        String prefix = "M" + new SimpleDateFormat("yyyyMMdd").format(new Date());
-        return prefix + String.format("%03d", dao.lastSeq(prefix) + 1);
     }
 }

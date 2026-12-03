@@ -22,7 +22,7 @@
     </div>
     <div class="strips">
         <c:forEach items="${list}" var="n">
-            <div class="strip nstrip ${n.isRead ? 'read' : ''}">
+            <div class="strip nstrip go ${n.isRead ? 'read' : ''}">
                 <span class="band"></span>
                 <span class="num"><fmt:formatDate value="${n.createdAt}" pattern="MM-dd HH:mm"/></span>
                 <span><c:out value="${n.text}"/></span>
@@ -31,7 +31,7 @@
                         <form method="post" action="${ctx}/notices/read">
                             <input type="hidden" name="id" value="${n.id}">
                             <input type="hidden" name="to" value="${fn:escapeXml(n.link)}">
-                            <button class="link-btn" type="submit">查看</button>
+                            <button class="link-btn go-link" type="submit">查看</button>
                         </form>
                     </c:if>
                 </span>

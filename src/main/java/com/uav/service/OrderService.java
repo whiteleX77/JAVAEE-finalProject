@@ -47,8 +47,6 @@ public interface OrderService {
 
     PageInfo<ServiceOrder> page(String status, String category, String dept, String kw, int page);
 
-    int count(String status);
-
     void accept(int id, User staff);
 
     void reject(int id, String note, User staff);
@@ -56,6 +54,10 @@ public interface OrderService {
     Choice preview(int id);
 
     void assign(int id, User staff);
+
+    List<Integer> waiting();
+
+    boolean dispatch(int id);
 
     void unassign(int id, User staff);
 

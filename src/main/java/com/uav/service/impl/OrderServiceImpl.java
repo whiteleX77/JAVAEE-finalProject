@@ -5,6 +5,7 @@ import com.github.pagehelper.PageInfo;
 import com.uav.aop.Log;
 import com.uav.common.BizException;
 import com.uav.common.Checks;
+import com.uav.common.Codes;
 import com.uav.common.Geo;
 import com.uav.common.NotFoundException;
 import com.uav.dao.DroneDao;
@@ -31,10 +32,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 
 @Service
@@ -58,13 +57,15 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private Assessor assessor;
     @Autowired
+    private Codes codes;
+    @Autowired
     private MissionService missions;
     @Autowired
     private NoticeService notices;
 
     @Override
     public List<Item> catalog(User u) {
-        return CATALOG.stream().filter(i -> !i.teacher() || u.isTeacher()).toList();
+        return CATALOG.stream().filter(i -> !i.teacher() || u.isTeacher() && !u.isPending()).toList();
     }
 
     private static Item item(String category) {
@@ -85,8 +86,9 @@ public class OrderServiceImpl implements OrderService {
             throw new BizException("只有师生账号可以申请配送");
         }
         Item it = item(o.getCategory());
-        if (it.teacher() && !u.isTeacher()) {
-            throw new BizException(it.category() + "只有教师可以申请，学生遇到急救情况请用“上报问题”选人员受伤");
+        if (!catalog(u).contains(it)) {
+            throw new BizException(u.isPending() ? "教师身份还没核对，核对后才能申请" + it.category()
+                    : it.category() + "只有教师可以申请，学生遇到急救情况请用“上报问题”选人员受伤");
         }
         Checks.text(o.getItem(), 128, "请写清楚要送什么，最多 128 个字");
         o.setItem(o.getItem().trim());
@@ -96,21 +98,16 @@ public class OrderServiceImpl implements OrderService {
         if (o.getWeightG() <= 0 || o.getWeightG() > MAX_WEIGHT) {
             throw new BizException("重量要在 1 到 2700 克之间，配送机最多吊运 2700 克");
         }
-        Place pickup = it.pickup() == null ? (o.getPickupId() == null ? null : placeDao.get(o.getPickupId()))
-                : placeDao.byName(it.pickup());
-        if (pickup == null || it.pickup() == null && !"食堂".equals(pickup.getType())) {
-            throw new BizException(it.pickup() == null ? "请选择从哪个饭堂取餐" : "地点库里没有取货点 " + it.pickup());
-        }
         Place target = o.getPlaceId() == null ? null : placeDao.get(o.getPlaceId());
         if (target == null || !PlaceService.targetTypes(u.getRole()).contains(target.getType())) {
             throw new BizException("请选择送达地点，" + (u.isTeacher() ? "教师" : "学生") + "可以送到"
                     + String.join("、", PlaceService.targetTypes(u.getRole())));
         }
-        if (o.getRemark() != null && o.getRemark().isBlank()) {
+        if (Checks.blank(o.getRemark())) {
             o.setRemark(null);
         }
         o.setUserId(u.getId());
-        o.setPickupId(pickup.getId());
+        o.setPickupId(pickup(it, o.getPickupId()).getId());
         o.setTargetLng(null);
         o.setTargetLat(null);
         o.setUrgent(it.urgent());
@@ -118,21 +115,33 @@ public class OrderServiceImpl implements OrderService {
         o.setStatus(it.urgent() ? "QUEUED" : "SUBMITTED");
         o.setFindingId(null);
         o.setStaffId(null);
-        o.setCode(nextCode());
+        o.setCode(codes.next("D", dao::lastSeq));
         dao.insert(o);
         String text = (it.urgent() ? "紧急：" : "新的") + it.category() + "单 " + o.getCode() + "，" + o.getItem()
                 + "，送到 " + target.getName() + "，申请人 " + u.getRealName();
         notices.toDept(it.dept(), text, "/orders/" + o.getId());
         if (it.urgent()) {
-            ServiceOrder saved = dao.get(o.getId());
-            Choice c = choose(saved);
-            if (c.drone() != null) {
-                bind(saved, c, u.getId());
-            } else {
-                notices.toDept(it.dept(), o.getCode() + " 没有可用的配送机：" + c.why() + "。请到服务单页紧急改派",
+            Choice c = settle(o.getId(), u.getId());
+            if (c.drone() == null) {
+                notices.toDept(it.dept(), o.getCode() + " 派不出：" + c.why() + "。请到服务单页紧急改派",
                         "/orders/" + o.getId());
             }
         }
+    }
+
+    private Place pickup(Item it, Integer chosen) {
+        if (it.pickup() != null) {
+            Place p = placeDao.byName(it.pickup());
+            if (p == null) {
+                throw new BizException("地点库里没有取货点 " + it.pickup());
+            }
+            return p;
+        }
+        Place p = chosen == null ? null : placeDao.get(chosen);
+        if (p == null || !"食堂".equals(p.getType())) {
+            throw new BizException("请选择从哪个饭堂取餐");
+        }
+        return p;
     }
 
     @Override
@@ -170,20 +179,32 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public int count(String status) {
-        return dao.countByStatus(status);
-    }
-
-    @Override
     @Log("受理服务单")
     @Transactional
     public void accept(int id, User staff) {
-        ServiceOrder o = own(id, staff);
+        ServiceOrder o = take(id, staff);
         if (dao.accept(id, staff.getId()) == 0) {
-            throw new BizException(o.getCode() + " 当前" + o.getStatusName() + "，不用再受理");
+            throw new BizException(o.getCode() + ("SUBMITTED".equals(o.getStatus()) ? " 刚被别人受理了"
+                    : " 当前" + o.getStatusName() + "，不用再受理"));
         }
-        notices.send(o.getUserId(), "你的" + o.getCategory() + "单 " + o.getCode() + " 已受理，" + queue(id),
-                "/me/orders/" + id);
+        Choice c = settle(id, staff.getId());
+        if (c.drone() == null) {
+            notices.send(o.getUserId(), "你的" + o.getCategory() + "单 " + o.getCode() + " 已受理，" + c.why() + "，"
+                    + queue(id) + "，有空闲无人机就自动安排", "/me/orders/" + id);
+        }
+    }
+
+    private Choice settle(int id, int userId) {
+        ServiceOrder o = get(id);
+        Choice c = choose(o);
+        if (c.drone() != null) {
+            if (bind(o, c, userId)) {
+                return c;
+            }
+            c = new Choice(null, null, null, c.drone().getCode() + " 刚被占用", c.notes());
+        }
+        dao.note(id, c.why());
+        return c;
     }
 
     private String queue(int id) {
@@ -195,10 +216,10 @@ public class OrderServiceImpl implements OrderService {
     @Log("退回服务单")
     @Transactional
     public void reject(int id, String note, User staff) {
-        ServiceOrder o = own(id, staff);
+        ServiceOrder o = take(id, staff);
         Checks.text(note, 255, "请写明不受理的原因，最多 255 个字，申请人会看到");
         if (dao.reject(id, staff.getId(), note.trim()) == 0) {
-            throw new BizException(o.getCode() + " 当前" + o.getStatusName() + "，已派机的要先撤回派单");
+            throw new BizException(o.getCode() + " 当前" + o.getStatusName() + "，待起飞的要先撤回派单");
         }
         notices.send(o.getUserId(), "你的" + o.getCategory() + "单 " + o.getCode() + " 未受理：" + note.trim(),
                 "/me/orders/" + id);
@@ -207,14 +228,14 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Choice preview(int id) {
         ServiceOrder o = get(id);
-        return "QUEUED".equals(o.getStatus()) ? choose(o) : null;
+        return "SUBMITTED".equals(o.getStatus()) || "QUEUED".equals(o.getStatus()) ? choose(o) : null;
     }
 
     @Override
     @Log("派机")
     @Transactional
     public void assign(int id, User staff) {
-        ServiceOrder o = own(id, staff);
+        ServiceOrder o = take(id, staff);
         if (!"QUEUED".equals(o.getStatus())) {
             throw new BizException("只有排队中的服务单可以派机，" + o.getCode() + " 当前" + o.getStatusName());
         }
@@ -222,29 +243,52 @@ public class OrderServiceImpl implements OrderService {
         if (c.drone() == null) {
             throw new BizException(c.why() + (c.notes().isEmpty() ? "" : "。" + String.join("；", c.notes())));
         }
-        bind(o, c, staff.getId());
+        if (!bind(o, c, staff.getId())) {
+            throw new BizException(c.drone().getCode() + " 刚被占用，请重新派机");
+        }
+    }
+
+    @Override
+    public List<Integer> waiting() {
+        return droneDao.idle("DELIVERY", 0).isEmpty() ? List.of() : dao.waiting();
+    }
+
+    @Override
+    @Transactional
+    public boolean dispatch(int id) {
+        ServiceOrder o = get(id);
+        if (!"QUEUED".equals(o.getStatus()) || o.getHold()) {
+            return false;
+        }
+        Choice c = settle(id, o.getStaffId() != null ? o.getStaffId() : o.getUserId());
+        if (c.drone() == null) {
+            return false;
+        }
+        notices.toDept(o.getDept(), o.getCode() + " 自动派了 " + c.drone().getCode() + "，请到 " + o.getPickupName()
+                + " 备货，备好后起飞", "/orders/" + id);
+        return true;
     }
 
     @Override
     @Log("撤回派单")
     @Transactional
     public void unassign(int id, User staff) {
-        ServiceOrder o = own(id, staff);
+        ServiceOrder o = take(id, staff);
         if (!"ASSIGNED".equals(o.getStatus())) {
-            throw new BizException("只有已派机、还没起飞的服务单可以撤回派单");
+            throw new BizException("只有待起飞的服务单可以撤回派单");
         }
         release(o);
-        notices.send(o.getUserId(), "你的" + o.getCategory() + "单 " + o.getCode() + " 派单已撤回，重新排队",
+        notices.send(o.getUserId(), "你的" + o.getCategory() + "单 " + o.getCode() + " 派单已撤回，等值班员重新派机",
                 "/me/orders/" + id);
     }
 
     @Override
-    @Log("装货起飞")
+    @Log("配送起飞")
     @Transactional
     public void takeoff(int id, User staff) {
-        ServiceOrder o = own(id, staff);
+        ServiceOrder o = take(id, staff);
         if (!"ASSIGNED".equals(o.getStatus())) {
-            throw new BizException("只有已派机的服务单可以起飞，" + o.getCode() + " 当前" + o.getStatusName());
+            throw new BizException("只有待起飞的服务单可以起飞，" + o.getCode() + " 当前" + o.getStatusName());
         }
         Risk r = missions.launch(o.getMissionId(), staff.getId());
         if (dao.takeoff(id) == 0) {
@@ -284,7 +328,7 @@ public class OrderServiceImpl implements OrderService {
     @Log("紧急改派")
     @Transactional
     public void preempt(int id, int victimId, String reason, User staff) {
-        ServiceOrder u = own(id, staff);
+        ServiceOrder u = take(id, staff);
         if (!u.getUrgent() || !"QUEUED".equals(u.getStatus())) {
             throw new BizException("只有排队中的紧急单可以改派");
         }
@@ -299,7 +343,7 @@ public class OrderServiceImpl implements OrderService {
             throw new BizException(d.getCode() + " 载重不够");
         }
         String why = "让急救单 " + u.getCode() + " 先飞，顺延配送。" + reason.trim();
-        if (dao.requeue(v.getId(), why) == 0) {
+        if (dao.requeue(v.getId(), false, why) == 0) {
             throw new BizException(v.getCode() + " 状态已变，请刷新");
         }
         missionDao.delete(m.getId());
@@ -311,11 +355,13 @@ public class OrderServiceImpl implements OrderService {
         if (r.isRejected()) {
             throw new BizException(d.getCode() + " 送这张急救单不建议起飞：" + String.join("；", r.getReasons()));
         }
-        bind(u, new Choice(droneDao.get(d.getId()), p, r, null, List.of()), staff.getId());
+        if (!bind(u, new Choice(d, p, r, null, List.of()), staff.getId())) {
+            throw new BizException(d.getCode() + " 刚被占用，请重试");
+        }
         notices.send(v.getUserId(), "你的" + v.getCategory() + "单 " + v.getCode() + " 因为急救物资要先送，顺延配送，"
-                + "已回到排队队列，会排在普通单前面", "/me/orders/" + v.getId());
+                + "已回到排队队列，排在普通单前面，有空闲无人机就自动安排", "/me/orders/" + v.getId());
         notices.toDept(v.getDept(), "急救单 " + u.getCode() + " 借用了 " + d.getCode() + "，" + v.getCode()
-                + " 已退回排队，请重新派机。改派说明：" + reason.trim(), "/orders/" + v.getId());
+                + " 已退回排队，有空闲配送机会自动派。改派说明：" + reason.trim(), "/orders/" + v.getId());
     }
 
     @Override
@@ -353,16 +399,12 @@ public class OrderServiceImpl implements OrderService {
         if (!it.urgent()) {
             throw new BizException("只能派送急救包或 AED");
         }
-        Place clinic = placeDao.byName(it.pickup());
-        if (clinic == null) {
-            throw new BizException("地点库里没有取货点 " + it.pickup());
-        }
         ServiceOrder o = new ServiceOrder();
         o.setUserId(f.getReporterId());
         o.setCategory(category);
         o.setItem(category + "，送往上报的" + f.getCategory() + "现场");
         o.setWeightG(it.weight());
-        o.setPickupId(clinic.getId());
+        o.setPickupId(pickup(it, null).getId());
         o.setTargetLng(f.getLng());
         o.setTargetLat(f.getLat());
         o.setUrgent(true);
@@ -371,13 +413,9 @@ public class OrderServiceImpl implements OrderService {
         o.setFindingId(f.getId());
         o.setStaffId(staff.getId());
         o.setRemark("由上报 #" + f.getId() + " 派送");
-        o.setCode(nextCode());
+        o.setCode(codes.next("D", dao::lastSeq));
         dao.insert(o);
-        ServiceOrder saved = dao.get(o.getId());
-        Choice c = choose(saved);
-        if (c.drone() != null) {
-            bind(saved, c, staff.getId());
-        }
+        settle(o.getId(), staff.getId());
         notices.send(f.getReporterId(), "校医室已安排无人机把" + category + "送到你上报的位置，请留意上空，安排人在空地接应",
                 "/me/orders/" + o.getId());
         return dao.get(o.getId());
@@ -409,7 +447,7 @@ public class OrderServiceImpl implements OrderService {
             return;
         }
         notices.send(o.getUserId(), "无人机到达 " + o.getTargetName() + " 时接驳柜旁人多，等候并转到备用点后仍不安全，"
-                + "货物正在带回，落地后重新排队配送", "/me/orders/" + o.getId());
+                + "货物正在带回，落地后等值班员重新派机", "/me/orders/" + o.getId());
     }
 
     @Override
@@ -420,7 +458,7 @@ public class OrderServiceImpl implements OrderService {
         }
         String why = reason == null || reason.isBlank() ? "投放点人多没能投放，货物已带回"
                 : "配送途中返航（" + reason + "），货物已带回";
-        dao.requeue(o.getId(), why);
+        dao.requeue(o.getId(), true, why);
         notices.send(o.getUserId(), "你的" + o.getCategory() + "单 " + o.getCode() + " " + why + "，已回到排队队列",
                 "/me/orders/" + o.getId());
         notices.toDept(o.getDept(), o.getCode() + " " + why + "，请重新派机", "/orders/" + o.getId());
@@ -429,7 +467,7 @@ public class OrderServiceImpl implements OrderService {
     private Choice choose(ServiceOrder o) {
         List<Drone> idle = droneDao.idle("DELIVERY", o.getWeightG());
         if (idle.isEmpty()) {
-            return new Choice(null, null, null, "没有空闲的配送无人机" + (o.getUrgent() ? "，可以紧急改派" : "，请稍后再派"),
+            return new Choice(null, null, null, "没有空闲的配送无人机" + (o.getUrgent() ? "，可以紧急改派" : ""),
                     List.of());
         }
         List<String> notes = new ArrayList<>();
@@ -449,8 +487,11 @@ public class OrderServiceImpl implements OrderService {
         return best != null ? best : new Choice(null, null, null, "空闲的配送无人机都不建议起飞", notes);
     }
 
-    private void bind(ServiceOrder o, Choice c, int userId) {
+    private boolean bind(ServiceOrder o, Choice c, int userId) {
         Drone d = c.drone();
+        if (droneDao.reserve(d.getId()) == 0) {
+            return false;
+        }
         Plan p = c.plan();
         try {
             Plan fine = route(d, o, c.risk().getWeather());
@@ -461,14 +502,12 @@ public class OrderServiceImpl implements OrderService {
         } catch (BizException ignored) {
         }
         int mid = missions.adhoc("DELIVERY", "配送 " + o.getCode() + " " + o.getCategory(), d, p, o.getId(), userId);
-        if (droneDao.reserve(d.getId()) == 0) {
-            throw new BizException(d.getCode() + " 刚被占用，请重新派机");
-        }
         if (dao.assign(o.getId(), mid, String.format("%04d", rnd.nextInt(10000))) == 0) {
             throw new BizException(o.getCode() + " 已经不在排队中");
         }
         notices.send(o.getUserId(), "你的" + o.getCategory() + "单 " + o.getCode() + " 已安排无人机 " + d.getCode()
-                + "，装货后起飞", "/me/orders/" + o.getId());
+                + "，货备好后起飞", "/me/orders/" + o.getId());
+        return true;
     }
 
     private void release(ServiceOrder o) {
@@ -498,20 +537,16 @@ public class OrderServiceImpl implements OrderService {
                 MissionService.ALT, w != null);
     }
 
-    private ServiceOrder own(int id, User staff) {
+    private ServiceOrder take(int id, User staff) {
         ServiceOrder o = get(id);
         if (!staff.isAdmin() && !("OPERATOR".equals(staff.getRole()) && o.getDept().equals(staff.getDept()))) {
             throw new BizException(o.getCode() + " 归" + o.getDept() + "处理，你没有权限操作");
         }
+        notices.seen(null, "/orders/" + id);
         return o;
     }
 
     private static long seed(ServiceOrder o, Drone d) {
         return o.getId() * 100003L + d.getId() * 1009L;
-    }
-
-    private String nextCode() {
-        String prefix = "D" + new SimpleDateFormat("yyyyMMdd").format(new Date());
-        return prefix + String.format("%03d", dao.lastSeq(prefix) + 1);
     }
 }

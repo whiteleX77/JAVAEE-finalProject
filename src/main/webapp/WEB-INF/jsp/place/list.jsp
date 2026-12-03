@@ -54,7 +54,7 @@
                     </g>
                 </c:forEach>
             </svg>
-            <p class="hint">实心方块是地面接驳柜，空心小方块是备用接驳点。无人机在接驳柜上空 15 米悬停，用绳索把货物吊放进柜，不在楼顶降落投放。</p>
+            <p class="hint">实心方块是地面接驳柜，空心小方块是备用接驳点。无人机在接驳柜上空 15 米悬停，用绳索把货物吊放进柜，不在楼顶降落投放。鼠标移到地点上，图上显示它的名称。</p>
         </div>
         <div>
             <div class="strips">
@@ -83,7 +83,7 @@
 <script>
     document.querySelectorAll('.pstrip[data-id]').forEach(function (el) {
         var spot = document.querySelector('.spot[data-id="' + el.dataset.id + '"]');
-        el.addEventListener('mouseenter', function () { el.classList.add('hl'); if (spot) spot.classList.add('hl'); });
+        el.addEventListener('mouseenter', function () { el.classList.add('hl'); if (spot) { spot.classList.add('hl'); spot.parentNode.append(spot); } });
         el.addEventListener('mouseleave', function () { el.classList.remove('hl'); if (spot) spot.classList.remove('hl'); });
     });
 </script>

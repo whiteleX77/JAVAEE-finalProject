@@ -20,7 +20,18 @@ public interface UserDao {
 
     int setPlace(@Param("id") int id, @Param("placeId") Integer placeId);
 
-    int setPassword(@Param("id") int id, @Param("password") String password, @Param("salt") String salt);
+    int setPassword(@Param("id") int id, @Param("password") String password, @Param("salt") String salt,
+                    @Param("sealed") String sealed);
+
+    String sealed(int id);
+
+    int verify(int id);
+
+    int delete(int id);
+
+    int retire(int id);
+
+    int countOpen(int id);
 
     int setEnabled(@Param("id") int id, @Param("enabled") boolean enabled);
 

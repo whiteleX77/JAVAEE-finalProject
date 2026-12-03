@@ -36,6 +36,7 @@
             <span>状态</span>
             <select name="status">
                 <option value="">全部状态</option>
+                <option value="OPEN" ${status == 'OPEN' ? 'selected' : ''}>待办</option>
                 <option value="NEW" ${status == 'NEW' ? 'selected' : ''}>待处理或待核实</option>
                 <option value="VERIFYING" ${status == 'VERIFYING' ? 'selected' : ''}>核实中</option>
                 <option value="FALSE" ${status == 'FALSE' ? 'selected' : ''}>不属实</option>
@@ -73,17 +74,22 @@
         <div>
             <div class="strips">
                 <c:forEach items="${page.list}" var="f">
-                    <div class="strip fstrip fs-${f.status}" data-id="${f.id}">
+                    <c:set var="own" value="${sessionScope.user.admin || sessionScope.user.dept == f.dept}"/>
+                    <div class="strip fstrip go fs-${f.status}" data-id="${f.id}">
                         <span class="band"></span>
                         <span>
-                            <a href="${ctx}/findings/${f.id}"><strong>${f.category}</strong></a>
+                            <a class="go-link" href="${ctx}/findings/${f.id}"><strong>${f.category}</strong></a>
                             <c:if test="${f.urgent}"><span class="tag-urgent">紧急</span></c:if>
                             <c:if test="${f.source == 'PUBLIC'}"><span class="tag-pub">师生上报</span></c:if>
                             <span class="sub"><c:out value="${f.description}"/></span>
                         </span>
                         <span>${f.dept}<span class="sub num"><fmt:formatDate value="${f.createdAt}"
                                                                               pattern="MM-dd HH:mm"/></span></span>
-                        <span class="state">${f.statusName}</span>
+                        <span class="state">${f.statusName}<c:if
+                                test="${own && (f.status == 'NEW' || f.status == 'VERIFYING' || f.status == 'DOING')
+                                        || f.status == 'DONE' && sessionScope.user.admin}"><span
+                                class="btn sm ${f.status == 'NEW' || f.status == 'VERIFYING' ? '' : 'ghost'}">${f.status == 'DOING' ? '填结果' : f.status == 'DONE' ? '去复核'
+                                : f.status == 'VERIFYING' ? '填结果' : f.source == 'PUBLIC' ? '去核实' : '去处理'}</span></c:if></span>
                     </div>
                 </c:forEach>
                 <c:if test="${empty page.list}"><div class="empty">没有符合条件的记录。</div></c:if>

@@ -66,7 +66,7 @@
                                         <label for="s${6 - n}" title="${6 - n} 星">★</label>
                                     </c:forEach>
                                 </span>
-                                <input type="text" name="comment" maxlength="255" placeholder="处理得及时吗？（可不填）">
+                                <input type="text" name="comment" maxlength="255" aria-label="评价内容" placeholder="处理得及时吗？（可不填）">
                                 <button class="btn" type="submit">提交评价</button>
                             </form>
                         </c:otherwise>

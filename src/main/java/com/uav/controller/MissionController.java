@@ -118,7 +118,6 @@ public class MissionController {
     public String start(@PathVariable("id") int id, HttpServletRequest req, @SessionAttribute("user") User user,
                         RedirectAttributes ra) {
         String from = Referer.local(req, "");
-        boolean monitor = from.equals("/monitor");
         boolean list = from.equals("/missions") || from.startsWith("/missions?");
         try {
             service.start(id, user.getId());
@@ -126,12 +125,7 @@ public class MissionController {
             ra.addFlashAttribute("error", "派发失败，任务保持待执行：" + e.getMessage());
             return "redirect:" + (list ? from : "/missions/" + id);
         }
-        String code = service.get(id).getCode();
-        if (monitor) {
-            ra.addFlashAttribute("msg", "已派发 " + code + "，无人机正在起飞");
-            return "redirect:/monitor";
-        }
-        ra.addFlashAttribute("msg", "已派发 " + code + "，无人机正在起飞，点顶部的“监控”可以看实时飞行");
+        ra.addFlashAttribute("msg", "已派发 " + service.get(id).getCode() + "，无人机正在起飞，点顶部的“监控”可以看实时飞行");
         return "redirect:" + (list ? from : "/missions");
     }
 

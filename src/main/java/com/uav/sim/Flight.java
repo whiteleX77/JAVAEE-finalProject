@@ -198,13 +198,15 @@ public class Flight {
 
     void report(double nx, double ny, double h, double v, double bat, List<NoFlyZone> zones) {
         long now = System.currentTimeMillis();
+        double mx = nx - x;
+        double my = ny - y;
         if (heard) {
-            distance += Math.hypot(nx - x, ny - y);
+            distance += Math.hypot(mx, my);
         } else {
             start = bat;
         }
-        if (Math.hypot(nx - x, ny - y) > 0.5) {
-            heading = (Math.toDegrees(Math.atan2(nx - x, y - ny)) + 360) % 360;
+        if (Math.hypot(mx, my) > 0.5) {
+            heading = (Math.toDegrees(Math.atan2(mx, -my)) + 360) % 360;
         }
         x = nx;
         y = ny;
@@ -215,7 +217,7 @@ public class Flight {
         heard = true;
         seconds = (int) ((now - launched) / 1000);
         armed.remove("LINK");
-        e = locate();
+        e = locate(mx, my);
         check(zones);
     }
 
@@ -476,32 +478,52 @@ public class Flight {
         return "SCOUT".equals(type) ? "气象侦察" : "巡检中";
     }
 
-    private double locate() {
+    private double locate(double mx, double my) {
+        double moved = Math.hypot(mx, my);
+        double want = along + moved;
+        for (int i = 0; i < seg; i++) {
+            want += length(i);
+        }
         int at = seg;
+        double on = along;
+        double now = want;
+        double before = 0;
         double best = Double.MAX_VALUE;
-        for (int i = seg; i < Math.min(seg + 3, path.size() - 1); i++) {
+        for (int i = 0; i < path.size() - 1; i++) {
             double[] p = path.get(i);
             double[] q = path.get(i + 1);
-            double d = Geo.segDist(x, y, p[0], p[1], q[0], q[1]);
-            if (d < best - 1e-9) {
-                best = d;
+            double dx = q[0] - p[0];
+            double dy = q[1] - p[1];
+            double l = length(i);
+            double t = l < 1e-6 ? 0 : Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / (l * l)));
+            double cost = Math.hypot(x - p[0] - t * dx, y - p[1] - t * dy) + 0.1 * Math.abs(before + t * l - want);
+            if (moved > 2 && l > 1e-6) {
+                cost += 30 * (1 - (mx * dx + my * dy) / moved / l);
+            }
+            if (cost < best - 1e-9) {
+                best = cost;
                 at = i;
+                on = t * l;
+                now = before + on;
             }
+            before += l;
         }
-        double[] p = path.get(at);
-        double[] q = path.get(at + 1);
-        double l = Math.hypot(q[0] - p[0], q[1] - p[1]);
-        double t = l < 1e-6 ? 0 : ((x - p[0]) * (q[0] - p[0]) + (y - p[1]) * (q[1] - p[1])) / (l * l);
         seg = at;
-        along = Math.max(0, Math.min(1, t)) * l;
+        along = on;
         if (!returning) {
-            double before = 0;
-            for (int i = 0; i < seg; i++) {
-                before += Math.hypot(path.get(i + 1)[0] - path.get(i)[0], path.get(i + 1)[1] - path.get(i)[1]);
-            }
-            covered = Math.max(covered, before + along);
+            covered = Math.max(covered, now);
         }
-        return best;
+        double off = Double.MAX_VALUE;
+        for (int i = Math.max(0, seg - 1); i < Math.min(seg + 2, path.size() - 1); i++) {
+            double[] p = path.get(i);
+            double[] q = path.get(i + 1);
+            off = Math.min(off, Geo.segDist(x, y, p[0], p[1], q[0], q[1]));
+        }
+        return off;
+    }
+
+    private double length(int i) {
+        return Math.hypot(path.get(i + 1)[0] - path.get(i)[0], path.get(i + 1)[1] - path.get(i)[1]);
     }
 
     private void check(List<NoFlyZone> zones) {

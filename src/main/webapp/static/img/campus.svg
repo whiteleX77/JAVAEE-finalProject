@@ -227,29 +227,29 @@
 <path d="M868.7,672.2 L928.0,640.7 L939.8,662.7 L880.5,694.2 L868.7,672.2 Z" fill="#d8d2c5" stroke="#33424a" stroke-width="1.3"/>
 <path d="M798.2,710.7 L852.0,682.9 L860.9,699.9 L807.1,727.6 L798.2,710.7 Z" fill="#d8d2c5" stroke="#33424a" stroke-width="1.3"/>
 <path d="M1647.7,50.4 L1662.6,73.2 L1653.7,104.7 L1613.1,172.7 L1596.0,259.8 L1554.3,302.7 L1538.9,319.5 L1543.1,335.6 L1543.2,369.8 L1552.6,385.4 L1630.6,596.9 L1558.6,668.3 L1471.5,669.5 L1451.1,677.5 L1194.9,732.8 L1130.5,687.7 L1103.9,672.7 L1066.5,692.3 L967.9,787.9 L842.3,889.7 L468.5,1123.9 L431.8,1132.4 L414.6,1076.9 L249.7,1149.6 L62.3,911.7 L501.9,696.0 L562.0,669.1 L623.3,668.0 L756.3,709.5 L937.5,618.2 L997.0,581.3 L1026.1,550.4 L1054.3,505.4 L1037.8,467.5 L1008.5,434.6 L1010.0,409.2 L1298.8,207.1 L1390.4,151.0 L1484.8,102.3 L1535.4,80.3 L1626.9,48.5 L1647.7,50.4 Z" fill="none" stroke="#1d2930" stroke-width="2.4"/>
-<text class="halo" x="1381" y="573" font-size="17" text-anchor="middle">S1 格致楼</text>
-<text class="halo" x="1453" y="615" font-size="17" text-anchor="middle">X1 行政中心</text>
-<text class="halo" x="1299" y="672" font-size="17" text-anchor="middle">S2 S3 博雅楼</text>
-<text class="halo" x="1522" y="488" font-size="17" text-anchor="middle">J2 明德楼</text>
-<text class="halo" x="1131" y="438" font-size="17" text-anchor="middle">综合体育馆</text>
-<text class="halo" x="586" y="964" font-size="17" text-anchor="middle">J4 治平楼</text>
-<text class="halo" x="674" y="899" font-size="17" text-anchor="middle">J3 修齐楼</text>
-<text class="halo" x="845" y="792" font-size="17" text-anchor="middle">S5 致用楼</text>
-<text class="halo" x="1322" y="359" font-size="17" text-anchor="middle">图书馆</text>
-<text class="halo" x="485" y="884" font-size="17" text-anchor="middle">商业街</text>
-<text class="halo" x="770" y="841" font-size="17" text-anchor="middle">一号报告厅</text>
-<text class="halo" x="1477" y="228" font-size="17" text-anchor="middle">桃园饭堂</text>
-<text class="halo" x="1033" y="582" font-size="17" text-anchor="middle">集贤苑 A</text>
-<text class="halo" x="969" y="631" font-size="17" text-anchor="middle">集贤苑 B</text>
-<text class="halo" x="897" y="674" font-size="17" text-anchor="middle">集贤苑 C</text>
-<text class="halo" x="823" y="712" font-size="17" text-anchor="middle">学思苑 G</text>
+<text class="halo" x="1363" y="559" font-size="21" text-anchor="middle">S1 格致楼</text>
+<text class="halo" x="1487" y="587" font-size="21" text-anchor="middle">X1 行政中心</text>
+<text class="halo" x="1293" y="660" font-size="21" text-anchor="middle">S2 S3 博雅楼</text>
+<text class="halo" x="1522" y="488" font-size="21" text-anchor="middle">J2 明德楼</text>
+<text class="halo" x="1131" y="438" font-size="21" text-anchor="middle">综合体育馆</text>
+<text class="halo" x="586" y="964" font-size="21" text-anchor="middle">J4 治平楼</text>
+<text class="halo" x="668" y="871" font-size="21" text-anchor="middle">J3 修齐楼</text>
+<text class="halo" x="859" y="792" font-size="21" text-anchor="middle">S5 致用楼</text>
+<text class="halo" x="1322" y="329" font-size="21" text-anchor="middle">图书馆</text>
+<text class="halo" x="485" y="884" font-size="21" text-anchor="middle">商业街</text>
+<text class="halo" x="780" y="845" font-size="21" text-anchor="middle">一号报告厅</text>
+<text class="halo" x="1477" y="228" font-size="21" text-anchor="middle">桃园饭堂</text>
+<text class="halo" x="1033" y="582" font-size="21" text-anchor="middle">集贤苑 A</text>
+<text class="halo" x="969" y="631" font-size="21" text-anchor="middle">集贤苑 B</text>
+<text class="halo" x="897" y="674" font-size="21" text-anchor="middle">集贤苑 C</text>
+<text class="halo" x="823" y="712" font-size="21" text-anchor="middle">学思苑 G</text>
 <circle cx="436" cy="1001" r="4.5" fill="#28588a"/>
-<text class="halo" x="445" y="1006" font-size="14" fill="#28588a">桃蹊饭堂</text>
+<text class="halo" x="445" y="1007" font-size="18" fill="#28588a">桃蹊饭堂</text>
 <circle cx="1418" cy="168" r="4.5" fill="#28588a"/>
-<text class="halo" x="1427" y="173" font-size="14" fill="#28588a">校医室</text>
+<text class="halo" x="1427" y="174" font-size="18" fill="#28588a">校医室</text>
 <text class="halo" x="1500" y="150" font-size="19" letter-spacing="3" text-anchor="middle" style="fill:#5e6a70">学思苑 A–F</text>
 <text class="halo" x="560" y="760" font-size="19" letter-spacing="3" text-anchor="middle" style="fill:#5e6a70">学思苑 H–K</text>
-<rect x="1588" y="617" width="48" height="26" fill="#f7f8f2" stroke="#1d2930" stroke-width="1.4"/><text x="1612" y="636" font-size="15" text-anchor="middle">校门</text>
+<rect x="1610" y="603" width="48" height="26" fill="#f7f8f2" stroke="#1d2930" stroke-width="1.4"/><text x="1634" y="622" font-size="15" text-anchor="middle">校门</text>
 <rect x="412" y="1111" width="48" height="26" fill="#f7f8f2" stroke="#1d2930" stroke-width="1.4"/><text x="436" y="1130" font-size="15" text-anchor="middle">西门</text>
 <text class="out" x="820" y="520" font-size="15" letter-spacing="2" text-anchor="middle" transform="rotate(-32.5 820 520)" style="fill:#5b666b">广佛肇高速</text>
 <text class="out" x="1240" y="720" font-size="15" letter-spacing="2" text-anchor="middle" transform="rotate(-16.1 1240 720)" style="fill:#5b666b">丰乐路</text>

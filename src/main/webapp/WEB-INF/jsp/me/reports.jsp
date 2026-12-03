@@ -16,9 +16,9 @@
     </div>
     <div class="strips">
         <c:forEach items="${list}" var="f">
-            <div class="strip fstrip fs-${f.status}">
+            <div class="strip fstrip go fs-${f.status}">
                 <span class="band"></span>
-                <span><a href="${ctx}/me/reports/${f.id}"><strong>${f.category}</strong></a><c:if test="${f.urgent}"><span
+                <span><a class="go-link" href="${ctx}/me/reports/${f.id}"><strong>${f.category}</strong></a><c:if test="${f.urgent}"><span
                         class="tag-urgent">紧急</span></c:if>
                     <span class="sub"><c:out value="${f.description}"/></span></span>
                 <span>${f.dept}<span class="sub num"><fmt:formatDate value="${f.createdAt}" pattern="MM-dd HH:mm"/></span></span>

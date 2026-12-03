@@ -108,14 +108,21 @@
                         <p class="muted">这条记录归${f.dept}处理，你可以查看，不能操作。</p>
                     </c:when>
                     <c:when test="${pub && (f.status == 'NEW' || f.status == 'VERIFYING')}">
-                        <c:if test="${f.status == 'NEW'}">
-                            <form method="post" action="${ctx}/findings/${f.id}/verify">
-                                <button class="btn" type="submit">派无人机去现场核实</button>
-                            </form>
-                        </c:if>
+                        <c:choose>
+                            <c:when test="${f.status == 'NEW'}">
+                                <form method="post" action="${ctx}/findings/${f.id}/verify">
+                                    <button class="btn" type="submit" data-wait="正在选机">派无人机去现场核实</button>
+                                </form>
+                                <p class="muted">也可以先打电话问上报人，再直接填核实结果。</p>
+                            </c:when>
+                            <c:when test="${empty f.arrivedAt}">
+                                <p>${f.verifyDrone} 正在飞往现场，<a href="${ctx}/monitor">看飞行</a>。到达后填核实结果。</p>
+                            </c:when>
+                            <c:otherwise><p>${f.verifyDrone} 已到达现场，请填核实结果。</p></c:otherwise>
+                        </c:choose>
                         <form method="post" action="${ctx}/findings/${f.id}/judge" class="judge">
                             <input type="text" name="note" required maxlength="255"
-                                   placeholder="核实说明，如：无人机画面看到积水约 20 厘米深，或已电话联系上报人"
+                                   placeholder="核实说明，如：画面看到积水约 20 厘米深"
                                    aria-label="核实说明">
                             <button class="btn" type="submit" name="real" value="true">属实，开始处理</button>
                             <button class="btn ghost" type="submit" name="real" value="false">不属实</button>

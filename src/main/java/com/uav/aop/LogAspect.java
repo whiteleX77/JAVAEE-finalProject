@@ -39,7 +39,7 @@ public class LogAspect {
             User user = session == null ? null : (User) session.getAttribute("user");
             OpLog o = new OpLog();
             o.setUserId(user == null ? null : user.getId());
-            o.setUsername(cut(user == null ? req.getParameter("username") : user.getUsername(), 32));
+            o.setUsername(cut(user == null ? name(req) : user.getUsername(), 32));
             o.setAction(log.value());
             o.setUri(cut(req.getMethod() + " " + req.getRequestURI(), 128));
             o.setIp(req.getRemoteAddr());
@@ -50,6 +50,11 @@ public class LogAspect {
             }
             dao.insert(o);
         }
+    }
+
+    private static String name(HttpServletRequest req) {
+        String s = req.getParameter("username");
+        return s == null ? null : s.trim();
     }
 
     private static String cut(String s, int max) {

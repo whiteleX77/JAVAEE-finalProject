@@ -138,6 +138,17 @@ class WebLayerTest {
     }
 
     @Test
+    @DisplayName("不登录可以打开注册页，提交值班员注册时提示联系管理员")
+    void registerPage() throws Exception {
+        mvc.perform(get("/register")).andExpect(status().isOk());
+        MvcResult r = mvc.perform(post("/register").param("role", "OPERATOR").param("username", "op77")
+                        .param("realName", "张三").param("phone", "13900000000").param("pwd", "abc123").param("again", "abc123"))
+                .andExpect(status().isOk()).andReturn();
+        assertEquals("register", r.getModelAndView().getViewName());
+        assertTrue(r.getModelAndView().getModel().get("error").toString().contains("请联系管理员"));
+    }
+
+    @Test
     @DisplayName("设备接口不带密钥返回 401，带上密钥后按业务规则检查")
     void deviceKey() throws Exception {
         mvc.perform(get("/api/device/mission").param("drone", "UAV-06")).andExpect(status().isUnauthorized());

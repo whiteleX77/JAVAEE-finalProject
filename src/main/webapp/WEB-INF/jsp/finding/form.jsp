@@ -62,7 +62,7 @@
                 </label>
                 <div class="field wide">
                     <span>${empty f.photo ? '现场照片' : '换一张现场照片（不选就保留原图）'}</span>
-                    <input type="file" name="file" accept="image/png,image/jpeg,image/webp">
+                    <input type="file" name="file" aria-label="现场照片" accept="image/png,image/jpeg,image/webp">
                 </div>
                 <label class="wide">
                     <input type="hidden" name="_urgent" value="on">

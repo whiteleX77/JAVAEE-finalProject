@@ -6,19 +6,25 @@ import com.uav.aop.Log;
 import com.uav.common.BizException;
 import com.uav.common.Checks;
 import com.uav.common.NotFoundException;
+import com.uav.common.Sealer;
 import com.uav.dao.PlaceDao;
 import com.uav.dao.UserDao;
 import com.uav.entity.Place;
 import com.uav.entity.User;
+import com.uav.service.NoticeService;
 import com.uav.service.PlaceService;
 import com.uav.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.DigestUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -30,6 +36,10 @@ public class UserServiceImpl implements UserService {
     private UserDao dao;
     @Autowired
     private PlaceDao placeDao;
+    @Autowired
+    private NoticeService notices;
+    @Autowired
+    private Sealer sealer;
 
     @Override
     @Log("登录")
@@ -43,7 +53,35 @@ public class UserServiceImpl implements UserService {
         }
         u.setPassword(null);
         u.setSalt(null);
+        u.setPwdSealed(null);
         return u;
+    }
+
+    @Override
+    @Log("注册账号")
+    @Transactional
+    public void register(User u, String password, String again) {
+        if (!"STUDENT".equals(u.getRole()) && !"TEACHER".equals(u.getRole())) {
+            User a = contact();
+            throw new BizException("值班员账号由管理员开通，请联系管理员 " + a.getRealName()
+                    + (a.getPhone() == null ? "" : " " + a.getPhone()));
+        }
+        if (Checks.blank(u.getPhone())) {
+            throw new BizException("手机号要填，送达和核实时值班员要联系你");
+        }
+        if (password == null || !password.equals(again)) {
+            throw new BizException("两次输入的密码不一样");
+        }
+        check(u, password);
+        u.setVerified(!u.isTeacher());
+        create(u, password);
+        notices.toAdmins("新注册的" + u.getRoleName() + "账号 " + u.getUsername() + "，" + u.getRealName() + " "
+                + u.getPhone() + (u.isTeacher() ? "，核对身份后在用户页点“核对通过”" : "，请核对身份"), "/users?kw=" + u.getUsername());
+    }
+
+    @Override
+    public User contact() {
+        return dao.find(null, "ADMIN", true).get(0);
     }
 
     @Override
@@ -71,6 +109,16 @@ public class UserServiceImpl implements UserService {
     @Log("保存用户")
     @Transactional
     public void save(User u, String password, int me) {
+        check(u, password);
+        if (u.getId() == null) {
+            u.setVerified(true);
+            create(u, password);
+        } else {
+            modify(u, password, me);
+        }
+    }
+
+    private void check(User u, String password) {
         Checks.text(u.getRealName(), 32, "姓名要填，最多 32 个字");
         Checks.oneOf(ROLES, u.getRole(), "请选择角色");
         if ("OPERATOR".equals(u.getRole())) {
@@ -91,11 +139,6 @@ public class UserServiceImpl implements UserService {
         if (!Checks.blank(password) && password.length() < 6) {
             throw new BizException("密码至少 6 位");
         }
-        if (u.getId() == null) {
-            create(u, password);
-        } else {
-            modify(u, password, me);
-        }
     }
 
     @Override
@@ -111,6 +154,51 @@ public class UserServiceImpl implements UserService {
             throw new BizException("至少要保留一个启用的管理员");
         }
         dao.setEnabled(id, on);
+    }
+
+    @Override
+    @Log("核对教师身份")
+    @Transactional
+    public void verify(int id) {
+        if (dao.verify(id) == 0) {
+            throw new BizException(get(id).getUsername() + " 不用核对");
+        }
+        notices.send(id, "教师身份已核对，可以申请教学资料、实验耗材、急救包和 AED 了", "/me");
+    }
+
+    @Override
+    @Log("删除用户")
+    @Transactional
+    public boolean delete(int id, int me) {
+        User u = get(id);
+        if (id == me) {
+            throw new BizException("不能删除自己");
+        }
+        if (u.isAdmin() && Boolean.TRUE.equals(u.getEnabled()) && dao.countAdmins() <= 1) {
+            throw new BizException("至少要保留一个启用的管理员");
+        }
+        if (dao.countOpen(id) > 0) {
+            throw new BizException(u.getUsername() + " 还有没完成的服务单或没核实的上报，处理完再删除，或者先停用");
+        }
+        try {
+            dao.delete(id);
+            return true;
+        } catch (DataIntegrityViolationException e) {
+            dao.retire(id);
+            return false;
+        }
+    }
+
+    @Override
+    @Log("查看账号密码")
+    public Map<Integer, String> passwords(List<User> list) {
+        Map<Integer, String> map = new HashMap<>();
+        for (User u : list) {
+            if (!u.isAdmin()) {
+                map.put(u.getId(), sealer.open(dao.sealed(u.getId())));
+            }
+        }
+        return map;
     }
 
     @Override
@@ -157,6 +245,7 @@ public class UserServiceImpl implements UserService {
         }
         u.setSalt(salt());
         u.setPassword(md5(u.getSalt() + password));
+        u.setPwdSealed(sealer.seal(password));
         dao.insert(u);
     }
 
@@ -178,7 +267,7 @@ public class UserServiceImpl implements UserService {
 
     private void setPassword(int id, String password) {
         String salt = salt();
-        dao.setPassword(id, md5(salt + password), salt);
+        dao.setPassword(id, md5(salt + password), salt, sealer.seal(password));
     }
 
     private String salt() {

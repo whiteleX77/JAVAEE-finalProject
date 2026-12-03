@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<header class="bar">
+<header class="bar" data-ctx="${ctx}" data-user="${sessionScope.user.id}">
     <a class="brand" href="${ctx}/">
         <img src="${ctx}/static/img/logo.svg?v=${applicationScope.ver}" alt="" width="26" height="26">
         校园无人机服务平台
@@ -10,8 +10,10 @@
         <c:choose>
             <c:when test="${sessionScope.user.staff}">
                 <a href="${ctx}/monitor" class="${nav == 'monitor' ? 'on' : ''}">监控</a>
-                <a href="${ctx}/orders" class="${nav == 'orders' ? 'on' : ''}">服务单</a>
-                <a href="${ctx}/findings" class="${nav == 'findings' ? 'on' : ''}">上报与发现</a>
+                <a href="${ctx}/orders" class="${nav == 'orders' ? 'on' : ''}">服务单<b
+                        class="num" id="n-orders" ${todoOrders > 0 ? '' : 'hidden'}>${todoOrders}</b></a>
+                <a href="${ctx}/findings" class="${nav == 'findings' ? 'on' : ''}">上报与发现<b
+                        class="num" id="n-reports" ${todoReports > 0 ? '' : 'hidden'}>${todoReports}</b></a>
                 <a href="${ctx}/missions" class="${nav == 'missions' ? 'on' : ''}">任务</a>
                 <a href="${ctx}/drones" class="${nav == 'drones' ? 'on' : ''}">机队</a>
                 <a href="${ctx}/routes" class="${nav == 'air' ? 'on' : ''}">空域</a>
@@ -35,8 +37,8 @@
     </nav>
     <script>slide(document.querySelector('.nav'), 'nav');</script>
     <div class="who">
-        <a class="bell ${nav == 'notices' ? 'on' : ''}" href="${ctx}/notices" title="通知">通知<c:if
-                test="${unread > 0}"><b class="num">${unread}</b></c:if></a>
+        <a class="bell ${nav == 'notices' ? 'on' : ''}" href="${ctx}/notices" title="通知">通知<b
+                class="num" id="n-unread" ${unread > 0 ? '' : 'hidden'}>${unread}</b></a>
         <a class="me ${nav == 'password' ? 'on' : ''}" href="${ctx}/password" title="修改密码"><strong><c:out
                 value="${sessionScope.user.realName}"/></strong></a>
         <span class="role">${sessionScope.user.roleName}<c:if test="${not empty sessionScope.user.dept}">，${sessionScope.user.dept}</c:if></span>

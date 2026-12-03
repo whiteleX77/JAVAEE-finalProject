@@ -7,10 +7,12 @@ public class User {
     private String username;
     private String password;
     private String salt;
+    private String pwdSealed;
     private String realName;
     private String role;
     private String phone;
     private Boolean enabled;
+    private Boolean verified;
     private Date createdAt;
     private String dept;
     private Integer placeId;
@@ -28,6 +30,10 @@ public class User {
         return "TEACHER".equals(role);
     }
 
+    public boolean isPending() {
+        return isTeacher() && Boolean.FALSE.equals(verified);
+    }
+
     public String getRoleName() {
         return roleName(role);
     }
@@ -42,6 +48,14 @@ public class User {
             case "TEACHER" -> "教师";
             default -> "学生";
         };
+    }
+
+    public Boolean getVerified() {
+        return verified;
+    }
+
+    public void setVerified(Boolean verified) {
+        this.verified = verified;
     }
 
     public Integer getId() {
@@ -66,6 +80,14 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getPwdSealed() {
+        return pwdSealed;
+    }
+
+    public void setPwdSealed(String pwdSealed) {
+        this.pwdSealed = pwdSealed;
     }
 
     public String getSalt() {

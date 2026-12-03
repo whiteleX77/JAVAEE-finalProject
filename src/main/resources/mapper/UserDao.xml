@@ -5,7 +5,7 @@
 <mapper namespace="com.uav.dao.UserDao">
     <sql id="cols">
         u.id, u.username, u.real_name, u.role, u.phone, u.dept, u.place_id, p.name place_name, u.enabled,
-        u.created_at
+        u.verified, u.created_at
     </sql>
 
     <select id="findByUsername" resultType="User">
@@ -14,12 +14,13 @@
     </select>
 
     <select id="get" resultType="User">
-        SELECT <include refid="cols"/> FROM sys_user u LEFT JOIN place p ON u.place_id = p.id WHERE u.id = #{id}
+        SELECT <include refid="cols"/> FROM sys_user u LEFT JOIN place p ON u.place_id = p.id WHERE u.id = #{id} AND u.deleted = 0
     </select>
 
     <select id="find" resultType="User">
         SELECT <include refid="cols"/> FROM sys_user u LEFT JOIN place p ON u.place_id = p.id
         <where>
+            u.deleted = 0
             <if test="kw != null and kw != ''">
                 AND (u.username LIKE CONCAT('%', #{kw}, '%') OR u.real_name LIKE CONCAT('%', #{kw}, '%'))
             </if>
@@ -31,12 +32,13 @@
 
     <select id="staff" resultType="User">
         SELECT <include refid="cols"/> FROM sys_user u LEFT JOIN place p ON u.place_id = p.id
-        WHERE u.enabled = 1 AND u.role = 'OPERATOR' AND u.dept = #{dept}
+        WHERE u.enabled = 1 AND (u.role = 'ADMIN' OR u.role = 'OPERATOR' AND u.dept = #{dept})
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO sys_user (username, password, salt, real_name, role, phone, dept, place_id)
-        VALUES (#{username}, #{password}, #{salt}, #{realName}, #{role}, #{phone}, #{dept}, #{placeId})
+        INSERT INTO sys_user (username, password, salt, pwd_sealed, real_name, role, phone, dept, place_id, verified)
+        VALUES (#{username}, #{password}, #{salt}, #{pwdSealed}, #{realName}, #{role}, #{phone}, #{dept}, #{placeId},
+                #{verified})
     </insert>
 
     <update id="update">
@@ -50,8 +52,33 @@
     </update>
 
     <update id="setPassword">
-        UPDATE sys_user SET password = #{password}, salt = #{salt} WHERE id = #{id}
+        UPDATE sys_user SET password = #{password}, salt = #{salt}, pwd_sealed = #{sealed} WHERE id = #{id}
     </update>
+
+    <select id="sealed" resultType="string">
+        SELECT pwd_sealed FROM sys_user WHERE id = #{id}
+    </select>
+
+    <update id="verify">
+        UPDATE sys_user SET verified = 1 WHERE id = #{id} AND verified = 0
+    </update>
+
+    <delete id="delete">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <update id="retire">
+        UPDATE sys_user
+        SET deleted = 1, enabled = 0, username = CONCAT('#', id), phone = NULL, password = '', pwd_sealed = NULL
+        WHERE id = #{id}
+    </update>
+
+    <select id="countOpen" resultType="int">
+        SELECT (SELECT COUNT(*) FROM service_order
+                WHERE user_id = #{id} AND status NOT IN ('DONE', 'REJECTED', 'CANCELLED'))
+             + (SELECT COUNT(*) FROM finding
+                WHERE reporter_id = #{id} AND source = 'PUBLIC' AND status IN ('NEW', 'VERIFYING'))
+    </select>
 
     <update id="setEnabled">
         UPDATE sys_user SET enabled = #{enabled} WHERE id = #{id}
